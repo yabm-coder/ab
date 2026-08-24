@@ -1,0 +1,255 @@
+// StyleMatch database schema
+// Dev datasource is SQLite; swap provider + DATABASE_URL to move to Postgres.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Auth / Users ----------
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  username      String    @unique
+  name          String?
+  avatarUrl     String?
+  bio           String?
+  isPublic      Boolean   @default(true)
+  role          String    @default("user") // "user" | "admin"
+  favoriteBrandIds String @default("[]") // JSON array of Brand ids
+  favoriteStyleIds String @default("[]") // JSON array of Style ids
+  styleScore    Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+
+  outfits       Outfit[]
+  wardrobeItems WardrobeItem[]
+  likes         Like[]
+  comments      Comment[]
+  savedOutfits  SavedOutfit[]
+  wishlistItems WishlistItem[]
+
+  followers     Follow[] @relation("followers")
+  following     Follow[] @relation("following")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+}
+
+// ---------- Catalog ----------
+
+model Brand {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  tier        String  // "luxury" | "premium" | "sport" | "budget"
+  logoUrl     String?
+  description String?
+
+  products Product[]
+}
+
+model Category {
+  id   String @id @default(cuid())
+  slug String @unique
+  name String
+  zone String // "top" | "bottom" | "outerwear" | "shoes" | "accessory" | "bag" | "jewelry" | "eyewear" | "headwear"
+
+  products      Product[]
+  wardrobeItems WardrobeItem[]
+}
+
+model Style {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  description String?
+
+  products ProductStyle[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  brandId     String
+  categoryId  String
+  price       Float
+  currency    String   @default("EUR")
+  color       String
+  imageUrl    String
+  description String
+  gender      String   @default("unisex") // "men" | "women" | "unisex"
+  isNew       Boolean  @default(false)
+  isTrending  Boolean  @default(false)
+  source      String   @default("demo") // "demo" | "awin"
+  externalId  String?  // id from external feed (e.g. Awin), when source != demo
+  productUrl  String?  // outbound link, populated for real/affiliate products
+  availability String  @default("in_stock")
+  createdAt   DateTime @default(now())
+
+  brand    Brand    @relation(fields: [brandId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+  styles   ProductStyle[]
+
+  outfitItems   OutfitItem[]
+  wardrobeItems WardrobeItem[]
+  wishlistedBy  WishlistItem[]
+
+  @@index([categoryId])
+  @@index([brandId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model ProductStyle {
+  productId String
+  styleId   String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  style   Style   @relation(fields: [styleId], references: [id], onDelete: Cascade)
+
+  @@id([productId, styleId])
+}
+
+// ---------- Outfits ----------
+
+model Outfit {
+  id           String   @id @default(cuid())
+  name         String
+  ownerId      String
+  isPublic     Boolean  @default(false)
+  coverImageUrl String?
+  totalPrice   Float    @default(0)
+  compatibility Int     @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items OutfitItem[]
+  likes Like[]
+  comments Comment[]
+  savedBy SavedOutfit[]
+}
+
+model OutfitItem {
+  id        String @id @default(cuid())
+  outfitId  String
+  productId String
+  zone      String // canvas slot: "top" | "bottom" | "outerwear" | "shoes" | "accessory" ...
+
+  outfit  Outfit  @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([outfitId, zone])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  userId    String
+  outfitId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outfit Outfit @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, outfitId])
+}
+
+model SavedOutfit {
+  id        String   @id @default(cuid())
+  userId    String
+  outfitId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outfit Outfit @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, outfitId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  outfitId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outfit Outfit @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Wardrobe ----------
+
+model WardrobeItem {
+  id           String   @id @default(cuid())
+  userId       String
+  productId    String?  // set when added from catalog
+  brand        String
+  categoryId   String?
+  color        String
+  size         String?
+  price        Float?
+  imageUrl     String?
+  purchaseDate DateTime?
+  createdAt    DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product  Product?  @relation(fields: [productId], references: [id])
+  category Category? @relation(fields: [categoryId], references: [id])
+}
