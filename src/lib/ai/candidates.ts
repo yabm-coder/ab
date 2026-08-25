@@ -86,7 +86,14 @@ export async function buildCandidatePool(
 
   if (request.useWardrobe && userId) {
     const wardrobeItems = await getWardrobeBuilderItems(userId);
+    // Cap per zone like catalog candidates — a large wardrobe shouldn't blow
+    // up the prompt sent to the model.
+    const wardrobeByZone = new Map<string, number>();
     for (const w of wardrobeItems) {
+      const cap = CORE_ZONES.includes(w.zone) ? CORE_PER_ZONE : ACCESSORY_PER_ZONE;
+      const count = wardrobeByZone.get(w.zone) ?? 0;
+      if (count >= cap) continue;
+      wardrobeByZone.set(w.zone, count + 1);
       candidates.push({
         candidateId: `wardrobe:${w.id}`,
         source: "wardrobe",

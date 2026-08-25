@@ -40,6 +40,7 @@ export async function generateOutfit(prompt: string, userId: string | null): Pro
     request = await extractStyleRequest(trimmed);
   } catch (e) {
     if (e instanceof AIConfigError) throw e;
+    console.error("AI style-request extraction failed:", e);
     throw new AIGenerationError("We couldn't understand that request. Try rephrasing it.", { cause: e });
   }
   if (!userId) request.useWardrobe = false;
@@ -54,6 +55,7 @@ export async function generateOutfit(prompt: string, userId: string | null): Pro
       return await selectOutfit(request, candidates);
     } catch (e) {
       if (e instanceof AIConfigError) throw e;
+      console.error("AI outfit selection failed:", e);
       throw new AIGenerationError("We couldn't create your outfit right now.", { cause: e });
     }
   })();
