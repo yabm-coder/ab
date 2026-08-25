@@ -1,3 +1,16 @@
+export type BuilderItem = {
+  id: string;
+  source: "catalog" | "wardrobe";
+  name: string;
+  brand: string;
+  price: number;
+  currency: string;
+  color: string;
+  image: string | null;
+  zone: string;
+  styleTags: string[];
+};
+
 export type ProductDTO = {
   id: string;
   name: string;

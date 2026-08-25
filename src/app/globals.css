@@ -5,13 +5,21 @@
   --paper-raised: #ffffff;
   --ink: #14120f;
   --ink-soft: #514c45;
-  --ink-faint: #8c847a;
+  /* WCAG AA requires 4.5:1 for normal text; #8c847a on --paper measured 3.48:1. */
+  --ink-faint: #6f6759;
   --line: #e6e1d8;
   --line-soft: #f0ece4;
   --accent: #8a3324;
   --accent-soft: #f3e3dd;
   --gold: #a8843f;
+  /* Text/icon-safe variant of --gold (measured 3.04:1 on its own badge bg — fails AA). */
+  --gold-ink: #7d612b;
   --success: #3f6b4a;
+
+  --shadow-sm: 0 8px 24px rgba(20, 18, 15, 0.08);
+  --shadow-md: 0 8px 24px rgba(20, 18, 15, 0.12);
+  --shadow-lg: 0 6px 16px rgba(20, 18, 15, 0.25);
+  --transition-base: 200ms cubic-bezier(0.22, 1, 0.36, 1);
 
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-geist-sans);
@@ -29,7 +37,12 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
   --color-success: var(--success);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
 
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-geist-sans);
@@ -49,6 +62,15 @@ body {
 ::selection {
   background: var(--accent);
   color: var(--paper);
+}
+
+/* Consistent, on-brand keyboard focus indicator across every interactive
+   element (buttons, links, inputs, custom controls) — replaces whatever
+   the browser default would otherwise show. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 1px;
 }
 
 .no-scrollbar::-webkit-scrollbar {

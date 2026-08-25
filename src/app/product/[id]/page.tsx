@@ -1,14 +1,37 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductById, getRelatedProducts } from "@/lib/products";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { isProductInWardrobe, countCombinableWardrobeItems } from "@/lib/wardrobe";
+import { getWishlistProductIds } from "@/lib/wishlist";
 import { formatPrice } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductActions } from "@/components/product/ProductActions";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const product = await getProductById(id);
+  if (!product) return { title: "Product not found" };
+
+  const title = `${product.brand} ${product.name}`;
+  const description = `${formatPrice(product.price, product.currency)} — ${product.color} ${product.category.toLowerCase()} from ${product.brand}. ${product.description}`;
+
+  return {
+    title,
+    description,
+    // product.image is an inline data: URI in demo mode, which social
+    // crawlers can't fetch as an og:image — omitted until a live feed
+    // (e.g. Awin) supplies real, hosted photography.
+    openGraph: { title: `${title} | StyleMatch`, description },
+  };
+}
 
 export default async function ProductPage({
   params,
@@ -21,17 +44,13 @@ export default async function ProductPage({
 
   const [session, related] = await Promise.all([auth(), getRelatedProducts(product, 4)]);
 
-  const [inWardrobe, combinableCount, wishlisted] = session?.user?.id
+  const [inWardrobe, combinableCount, wishlistIds] = session?.user?.id
     ? await Promise.all([
         isProductInWardrobe(session.user.id, product.id),
         countCombinableWardrobeItems(session.user.id, product.zone),
-        prisma.wishlistItem
-          .findUnique({
-            where: { userId_productId: { userId: session.user.id, productId: product.id } },
-          })
-          .then(Boolean),
+        getWishlistProductIds(session.user.id),
       ])
-    : [false, 0, false];
+    : [false, 0, new Set<string>()];
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
@@ -87,7 +106,7 @@ export default async function ProductPage({
               product={product}
               authenticated={Boolean(session?.user?.id)}
               initiallyInWardrobe={inWardrobe}
-              initiallyWishlisted={wishlisted}
+              initiallyWishlisted={wishlistIds.has(product.id)}
             />
           </div>
 
@@ -117,7 +136,12 @@ export default async function ProductPage({
           <h2 className="font-display text-2xl">Complete your look</h2>
           <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-4">
             {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard
+                key={p.id}
+                product={p}
+                authenticated={Boolean(session?.user?.id)}
+                wishlisted={wishlistIds.has(p.id)}
+              />
             ))}
           </div>
         </section>

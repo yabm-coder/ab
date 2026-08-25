@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { useToast } from "@/components/layout/Toast";
 
 export function WardrobeItemCard({
   id,
@@ -24,13 +25,19 @@ export function WardrobeItemCard({
   imageUrl: string | null;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [removing, setRemoving] = useState(false);
 
   async function remove() {
     setRemoving(true);
     const res = await fetch(`/api/wardrobe/${id}`, { method: "DELETE" });
-    if (res.ok) router.refresh();
-    else setRemoving(false);
+    if (res.ok) {
+      toast(`Removed ${brand} from your wardrobe`);
+      router.refresh();
+    } else {
+      setRemoving(false);
+      toast("Couldn't remove that item — try again", "error");
+    }
   }
 
   return (
@@ -47,7 +54,7 @@ export function WardrobeItemCard({
           onClick={remove}
           disabled={removing}
           aria-label="Remove from wardrobe"
-          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-paper text-ink opacity-0 shadow transition-opacity group-hover:opacity-100"
+          className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-paper/90 text-ink opacity-80 shadow transition-opacity hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
         >
           <X size={14} />
         </button>

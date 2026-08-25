@@ -1,6 +1,21 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { ProductDTO } from "@/lib/types";
+import type { ProductDTO, BuilderItem } from "@/lib/types";
+
+export function productToBuilderItem(p: ProductDTO): BuilderItem {
+  return {
+    id: p.id,
+    source: "catalog",
+    name: p.name,
+    brand: p.brand,
+    price: p.price,
+    currency: p.currency,
+    color: p.color,
+    image: p.image,
+    zone: p.zone,
+    styleTags: p.styleTags,
+  };
+}
 
 const productInclude = {
   brand: true,

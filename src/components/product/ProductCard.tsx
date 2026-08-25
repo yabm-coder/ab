@@ -3,8 +3,17 @@ import Image from "next/image";
 import type { ProductDTO } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
+import { ProductCardActions } from "@/components/product/ProductCardActions";
 
-export function ProductCard({ product }: { product: ProductDTO }) {
+export function ProductCard({
+  product,
+  authenticated = false,
+  wishlisted = false,
+}: {
+  product: ProductDTO;
+  authenticated?: boolean;
+  wishlisted?: boolean;
+}) {
   return (
     <Link href={`/product/${product.id}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden bg-line-soft">
@@ -20,6 +29,11 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           {product.isNew && <Badge tone="accent">New</Badge>}
           {product.isTrending && <Badge tone="gold">Trending</Badge>}
         </div>
+        <ProductCardActions
+          productId={product.id}
+          authenticated={authenticated}
+          initiallyWishlisted={wishlisted}
+        />
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
         <div className="min-w-0">

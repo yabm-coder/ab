@@ -188,13 +188,18 @@ model Outfit {
 }
 
 model OutfitItem {
-  id        String @id @default(cuid())
-  outfitId  String
-  productId String
-  zone      String // canvas slot: "top" | "bottom" | "outerwear" | "shoes" | "accessory" ...
+  id             String  @id @default(cuid())
+  outfitId       String
+  // Exactly one of productId / wardrobeItemId is set — an item placed on the
+  // canvas either comes from the shared catalog or from the owner's own
+  // wardrobe (uploaded pieces don't have a Product row).
+  productId      String?
+  wardrobeItemId String?
+  zone           String // canvas slot: "top" | "bottom" | "outerwear" | "shoes" | "accessory" ...
 
-  outfit  Outfit  @relation(fields: [outfitId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id])
+  outfit       Outfit        @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  product      Product?      @relation(fields: [productId], references: [id])
+  wardrobeItem WardrobeItem? @relation(fields: [wardrobeItemId], references: [id])
 
   @@unique([outfitId, zone])
 }
@@ -249,7 +254,8 @@ model WardrobeItem {
   purchaseDate DateTime?
   createdAt    DateTime @default(now())
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  product  Product?  @relation(fields: [productId], references: [id])
-  category Category? @relation(fields: [categoryId], references: [id])
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product    Product?     @relation(fields: [productId], references: [id])
+  category   Category?    @relation(fields: [categoryId], references: [id])
+  outfitItems OutfitItem[]
 }

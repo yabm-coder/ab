@@ -36,3 +36,12 @@ export function SubmitButton({ children }: { children: React.ReactNode }) {
 export function DeleteButton() {
   return <button className="text-xs text-accent hover:underline">Delete</button>;
 }
+
+export function AdminErrorBanner({ error }: { error?: string }) {
+  if (!error) return null;
+  return (
+    <div className="mb-6 border border-accent/30 bg-accent-soft px-4 py-3 text-sm text-accent">
+      {error}
+    </div>
+  );
+}

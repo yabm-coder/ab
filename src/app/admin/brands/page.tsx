@@ -1,8 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { createBrand, deleteBrand } from "@/app/admin/actions";
-import { Field, SubmitButton, DeleteButton } from "@/components/admin/AdminFormControls";
+import { Field, SubmitButton, DeleteButton, AdminErrorBanner } from "@/components/admin/AdminFormControls";
 
-export default async function AdminBrandsPage() {
+export default async function AdminBrandsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const brands = await prisma.brand.findMany({
     orderBy: { name: "asc" },
     include: { _count: { select: { products: true } } },
@@ -10,6 +15,7 @@ export default async function AdminBrandsPage() {
 
   return (
     <div>
+      <AdminErrorBanner error={error} />
       <form action={createBrand} className="mb-8 flex flex-wrap items-end gap-3 border border-line bg-paper-raised p-4">
         <Field label="Name" name="name" />
         <div>

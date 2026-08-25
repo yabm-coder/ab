@@ -1,9 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { createCategory, deleteCategory } from "@/app/admin/actions";
-import { Field, SubmitButton, DeleteButton } from "@/components/admin/AdminFormControls";
+import { Field, SubmitButton, DeleteButton, AdminErrorBanner } from "@/components/admin/AdminFormControls";
 import { OUTFIT_ZONES } from "@/lib/constants";
 
-export default async function AdminCategoriesPage() {
+export default async function AdminCategoriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const categories = await prisma.category.findMany({
     orderBy: { name: "asc" },
     include: { _count: { select: { products: true } } },
@@ -11,6 +16,7 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div>
+      <AdminErrorBanner error={error} />
       <form action={createCategory} className="mb-8 flex flex-wrap items-end gap-3 border border-line bg-paper-raised p-4">
         <Field label="Name" name="name" />
         <div>

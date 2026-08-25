@@ -44,7 +44,7 @@ export function NavUserMenu({
             <User size={16} strokeWidth={1.5} />
           </button>
           {open && (
-            <div className="absolute right-0 top-11 w-48 border border-line bg-paper-raised py-1 shadow-[0_8px_24px_rgba(20,18,15,0.08)] animate-fade-in-up">
+            <div className="absolute right-0 top-11 w-48 border border-line bg-paper-raised py-1 shadow-sm animate-fade-in-up">
               <Link
                 href={`/profile/${username ?? ""}`}
                 className="block px-4 py-2.5 text-sm text-ink hover:bg-line-soft"

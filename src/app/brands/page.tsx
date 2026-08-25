@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { BrandCard } from "@/components/product/BrandCard";
+
+export const metadata: Metadata = {
+  title: "Brands",
+  description: "From Prada to Zara — browse every brand in the StyleMatch catalog.",
+};
 
 const TIER_ORDER = ["luxury", "premium", "sport", "budget"];
 const TIER_LABEL: Record<string, string> = {

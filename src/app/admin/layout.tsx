@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
+
+export const metadata: Metadata = {
+  title: "Admin",
+  robots: { index: false },
+};
 
 const LINKS = [
   { href: "/admin", label: "Overview" },

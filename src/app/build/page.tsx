@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { getProducts } from "@/lib/products";
 import { auth } from "@/lib/auth";
+import { getWardrobeBuilderItems } from "@/lib/wardrobe";
 import { OutfitBuilder } from "@/components/builder/OutfitBuilder";
+
+export const metadata: Metadata = {
+  title: "Build Your Outfit",
+  description: "Mix Prada, Zara, Nike and everything in between — drag pieces onto the canvas to build your look.",
+};
 
 export default async function BuildPage({
   searchParams,
@@ -10,8 +17,13 @@ export default async function BuildPage({
   const sp = await searchParams;
   const addParam = sp.add;
   const initialProductId = Array.isArray(addParam) ? addParam[0] : addParam;
+  const startOnWardrobeTab = sp.from === "wardrobe";
 
-  const [products, session] = await Promise.all([getProducts({ limit: 400 }), auth()]);
+  const session = await auth();
+  const [products, wardrobeItems] = await Promise.all([
+    getProducts({ limit: 400 }),
+    session?.user?.id ? getWardrobeBuilderItems(session.user.id) : Promise.resolve([]),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 py-10 sm:px-8">
@@ -26,8 +38,10 @@ export default async function BuildPage({
 
       <OutfitBuilder
         products={products}
+        wardrobeItems={wardrobeItems}
         authenticated={Boolean(session?.user?.id)}
         initialProductId={initialProductId}
+        startOnWardrobeTab={startOnWardrobeTab}
       />
     </div>
   );

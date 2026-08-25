@@ -6,14 +6,18 @@ import { StyleCard } from "@/components/product/StyleCard";
 import { BrandCard } from "@/components/product/BrandCard";
 import { getProducts, getStyleSamples, getBrandSamples } from "@/lib/products";
 import { getPopularOutfits } from "@/lib/outfits";
+import { getWishlistProductIds } from "@/lib/wishlist";
+import { auth } from "@/lib/auth";
 import { COLOR_SWATCH as SWATCH } from "@/lib/constants";
 
 export default async function HomePage() {
-  const [trendingProducts, styleSamples, brandSamples, popularOutfits] = await Promise.all([
+  const session = await auth();
+  const [trendingProducts, styleSamples, brandSamples, popularOutfits, wishlistIds] = await Promise.all([
     getProducts({ trending: true, limit: 8 }),
     getStyleSamples(6),
     getBrandSamples(8),
     getPopularOutfits(6),
+    getWishlistProductIds(session?.user?.id),
   ]);
 
   return (
@@ -67,6 +71,30 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* The core idea, spelled out with a real mixed-brand outfit */}
+      {popularOutfits[0] && (
+        <section className="border-b border-line bg-paper-raised py-8">
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 sm:px-8">
+            <div className="flex flex-wrap items-center gap-3">
+              {popularOutfits[0].brands.map((brand, i) => (
+                <span key={brand} className="flex items-center gap-3">
+                  {i > 0 && <span className="text-ink-faint">+</span>}
+                  <span className="font-display text-lg sm:text-xl">{brand}</span>
+                </span>
+              ))}
+              <span className="text-ink-faint">=</span>
+              <span className="text-sm uppercase tracking-[0.1em] text-ink-soft">one outfit</span>
+            </div>
+            <Link
+              href={`/outfit/${popularOutfits[0].id}`}
+              className="shrink-0 text-xs font-medium uppercase tracking-[0.14em] text-ink-soft hover:text-ink"
+            >
+              View &ldquo;{popularOutfits[0].name}&rdquo; →
+            </Link>
+          </div>
+        </section>
+      )}
+
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
         {/* Trending styles */}
         <section className="pt-20">
@@ -113,13 +141,18 @@ export default async function HomePage() {
             </p>
             <div>
               <Button href="/build" variant="primary">
-                Try the AI stylist
+                Start building
               </Button>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {trendingProducts.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard
+                key={p.id}
+                product={p}
+                authenticated={Boolean(session?.user?.id)}
+                wishlisted={wishlistIds.has(p.id)}
+              />
             ))}
           </div>
         </section>

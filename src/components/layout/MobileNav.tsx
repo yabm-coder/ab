@@ -26,7 +26,7 @@ export function MobileNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex h-11 w-11 -translate-y-3 items-center justify-center rounded-full bg-ink text-paper shadow-[0_6px_16px_rgba(20,18,15,0.25)]"
+              className="flex h-11 w-11 -translate-y-3 items-center justify-center rounded-full bg-ink text-paper shadow-lg"
             >
               <Icon size={18} strokeWidth={1.5} />
             </Link>

@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toProductDTO } from "@/lib/products";
 import { ProductCard } from "@/components/product/ProductCard";
+
+export const metadata: Metadata = {
+  title: "Wishlist",
+  robots: { index: false },
+};
 
 export default async function WishlistPage() {
   const session = await auth();
@@ -33,7 +39,7 @@ export default async function WishlistPage() {
       ) : (
         <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
           {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} authenticated wishlisted />
           ))}
         </div>
       )}

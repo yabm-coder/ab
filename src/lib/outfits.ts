@@ -3,7 +3,12 @@ import type { OutfitCardData } from "@/components/product/OutfitCard";
 
 const outfitInclude = {
   owner: true,
-  items: { include: { product: { include: { brand: true } } } },
+  items: {
+    include: {
+      product: { include: { brand: true } },
+      wardrobeItem: true,
+    },
+  },
   likes: true,
   comments: { include: { user: true }, orderBy: { createdAt: "desc" as const } },
 };
@@ -16,17 +21,21 @@ export function toOutfitCard(outfit: {
   coverImageUrl: string | null;
   totalPrice: number;
   likes: unknown[];
+  isPublic: boolean;
   owner: { name: string | null; username: string };
-  items: { product: { brand: { name: string } } }[];
+  items: { product: { brand: { name: string } } | null; wardrobeItem: { brand: string } | null }[];
 }): OutfitCardData {
   return {
     id: outfit.id,
     name: outfit.name,
     coverImageUrl: outfit.coverImageUrl,
-    brands: [...new Set(outfit.items.map((i) => i.product.brand.name))],
+    brands: [
+      ...new Set(outfit.items.map((i) => i.product?.brand.name ?? i.wardrobeItem?.brand ?? "Yours")),
+    ],
     totalPrice: outfit.totalPrice,
     likeCount: outfit.likes.length,
     creatorName: outfit.owner.name ?? outfit.owner.username,
+    isPublic: outfit.isPublic,
   };
 }
 

@@ -23,9 +23,22 @@ const fraunces = Fraunces({
   weight: ["400", "500", "600"],
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "StyleMatch — Build your style",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "StyleMatch — Build your style",
+    template: "%s | StyleMatch",
+  },
   description: "Mix every brand. Build every look. Make it yours.",
+  openGraph: {
+    siteName: "StyleMatch",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

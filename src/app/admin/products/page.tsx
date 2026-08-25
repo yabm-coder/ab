@@ -1,9 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { createProduct, deleteProduct } from "@/app/admin/actions";
-import { Field, SubmitButton, DeleteButton } from "@/components/admin/AdminFormControls";
+import { Field, SubmitButton, DeleteButton, AdminErrorBanner } from "@/components/admin/AdminFormControls";
 import { formatPrice } from "@/lib/utils";
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const [products, brands, categories] = await Promise.all([
     prisma.product.findMany({
       include: { brand: true, category: true },
@@ -16,6 +21,7 @@ export default async function AdminProductsPage() {
 
   return (
     <div>
+      <AdminErrorBanner error={error} />
       <form action={createProduct} className="mb-8 grid gap-3 border border-line bg-paper-raised p-4 sm:grid-cols-3">
         <Field label="Name" name="name" />
         <SelectField label="Brand" name="brandId" options={brands.map((b) => ({ value: b.id, label: b.name }))} />

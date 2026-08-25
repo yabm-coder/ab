@@ -12,7 +12,7 @@ export function Badge({
   const tones = {
     default: "bg-line-soft text-ink-soft",
     accent: "bg-accent-soft text-accent",
-    gold: "bg-[#f6efdf] text-gold",
+    gold: "bg-[#f6efdf] text-gold-ink",
     success: "bg-[#e7f0e9] text-success",
   };
   return (

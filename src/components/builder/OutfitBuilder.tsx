@@ -16,26 +16,38 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { X, Plus, GripVertical } from "lucide-react";
-import type { ProductDTO } from "@/lib/types";
+import type { BuilderItem, ProductDTO } from "@/lib/types";
+import { productToBuilderItem } from "@/lib/products";
 import { useMounted } from "@/lib/useMounted";
 import { formatPrice, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Input";
+import { useToast } from "@/components/layout/Toast";
+
+const DRAFT_KEY = "stylematch:builder-draft";
 
 type Tab = {
   key: string;
   label: string;
   zones: string[];
+  source: "catalog" | "wardrobe";
 };
 
-const TABS: Tab[] = [
-  { key: "outerwear", label: "Outerwear", zones: ["outerwear"] },
-  { key: "top", label: "Tops", zones: ["top"] },
-  { key: "dress", label: "Dresses", zones: ["dress"] },
-  { key: "bottom", label: "Bottoms", zones: ["bottom"] },
-  { key: "shoes", label: "Shoes", zones: ["shoes"] },
-  { key: "accessories", label: "Accessories", zones: ["bag", "watch", "jewelry", "eyewear", "headwear", "accessory"] },
+const CATALOG_TABS: Tab[] = [
+  { key: "outerwear", label: "Outerwear", zones: ["outerwear"], source: "catalog" },
+  { key: "top", label: "Tops", zones: ["top"], source: "catalog" },
+  { key: "dress", label: "Dresses", zones: ["dress"], source: "catalog" },
+  { key: "bottom", label: "Bottoms", zones: ["bottom"], source: "catalog" },
+  { key: "shoes", label: "Shoes", zones: ["shoes"], source: "catalog" },
+  {
+    key: "accessories",
+    label: "Accessories",
+    zones: ["bag", "watch", "jewelry", "eyewear", "headwear", "accessory"],
+    source: "catalog",
+  },
 ];
+
+const WARDROBE_TAB: Tab = { key: "wardrobe", label: "My Wardrobe", zones: [], source: "wardrobe" };
 
 const MANNEQUIN_ZONES = [
   { zone: "headwear", label: "Headwear" },
@@ -54,7 +66,7 @@ const ACCESSORY_ZONES = [
   { zone: "accessory", label: "Accessory" },
 ];
 
-function compatibilityScore(items: ProductDTO[]) {
+function compatibilityScore(items: BuilderItem[]) {
   if (items.length === 0) return 0;
   if (items.length === 1) return 60;
   let overlapSum = 0;
@@ -75,24 +87,65 @@ function compatibilityScore(items: ProductDTO[]) {
 
 export function OutfitBuilder({
   products,
+  wardrobeItems,
   authenticated,
   initialProductId,
+  startOnWardrobeTab,
 }: {
   products: ProductDTO[];
+  wardrobeItems: BuilderItem[];
   authenticated: boolean;
   initialProductId?: string;
+  startOnWardrobeTab?: boolean;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<Tab>(TABS[1]);
-  const [slots, setSlots] = useState<Record<string, ProductDTO | null>>(() => {
-    const initial: Record<string, ProductDTO | null> = {};
+  const toast = useToast();
+  const catalogItems = useMemo(() => products.map(productToBuilderItem), [products]);
+  const allItems = useMemo(() => [...catalogItems, ...wardrobeItems], [catalogItems, wardrobeItems]);
+  const tabs = useMemo(
+    () => (wardrobeItems.length > 0 || authenticated ? [...CATALOG_TABS, WARDROBE_TAB] : CATALOG_TABS),
+    [wardrobeItems.length, authenticated]
+  );
+
+  const [activeTab, setActiveTab] = useState<Tab>(
+    startOnWardrobeTab && (wardrobeItems.length > 0 || authenticated) ? WARDROBE_TAB : CATALOG_TABS[1]
+  );
+  const [slots, setSlots] = useState<Record<string, BuilderItem | null>>(() => {
+    const initial: Record<string, BuilderItem | null> = {};
     if (initialProductId) {
-      const product = products.find((p) => p.id === initialProductId);
-      if (product) initial[product.zone] = product;
+      const item = catalogItems.find((p) => p.id === initialProductId);
+      if (item) initial[item.zone] = item;
     }
     return initial;
   });
-  const [dragging, setDragging] = useState<ProductDTO | null>(null);
+
+  // Restore a draft saved just before an unauthenticated user was sent to
+  // log in, so building an outfit while logged out isn't wasted effort.
+  const mounted = useMounted();
+  const [restored, setRestored] = useState(false);
+  if (mounted && !restored) {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (raw) {
+      sessionStorage.removeItem(DRAFT_KEY);
+      try {
+        const picks: Record<string, { source: "catalog" | "wardrobe"; id: string }> = JSON.parse(raw);
+        const restoredSlots: Record<string, BuilderItem | null> = {};
+        for (const [zone, pick] of Object.entries(picks)) {
+          const item = allItems.find((i) => i.source === pick.source && i.id === pick.id);
+          if (item) restoredSlots[zone] = item;
+        }
+        if (Object.keys(restoredSlots).length > 0) {
+          setSlots((s) => ({ ...s, ...restoredSlots }));
+          toast("Welcome back — your outfit was restored.");
+        }
+      } catch {
+        // ignore malformed/legacy draft payloads
+      }
+    }
+    setRestored(true);
+  }
+
+  const [dragging, setDragging] = useState<BuilderItem | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
   const [outfitName, setOutfitName] = useState("My outfit");
   const [isPublic, setIsPublic] = useState(true);
@@ -105,19 +158,19 @@ export function OutfitBuilder({
   );
 
   const filledItems = useMemo(
-    () => Object.values(slots).filter((p): p is ProductDTO => Boolean(p)),
+    () => Object.values(slots).filter((p): p is BuilderItem => Boolean(p)),
     [slots]
   );
   const totalValue = useMemo(() => filledItems.reduce((sum, p) => sum + p.price, 0), [filledItems]);
   const compatibility = useMemo(() => compatibilityScore(filledItems), [filledItems]);
 
-  const tabProducts = useMemo(
-    () => products.filter((p) => activeTab.zones.includes(p.zone)),
-    [products, activeTab]
-  );
+  const tabItems = useMemo(() => {
+    if (activeTab.source === "wardrobe") return wardrobeItems;
+    return catalogItems.filter((p) => activeTab.zones.includes(p.zone));
+  }, [catalogItems, wardrobeItems, activeTab]);
 
-  function placeProduct(product: ProductDTO) {
-    setSlots((s) => ({ ...s, [product.zone]: product }));
+  function placeItem(item: BuilderItem) {
+    setSlots((s) => ({ ...s, [item.zone]: item }));
   }
 
   function clearSlot(zone: string) {
@@ -125,28 +178,45 @@ export function OutfitBuilder({
   }
 
   function onDragStart(e: DragStartEvent) {
-    setDragging((e.active.data.current as { product: ProductDTO })?.product ?? null);
+    setDragging((e.active.data.current as { item: BuilderItem })?.item ?? null);
   }
 
   function onDragEnd(e: DragEndEvent) {
     setDragging(null);
-    const product = (e.active.data.current as { product: ProductDTO })?.product;
+    const item = (e.active.data.current as { item: BuilderItem })?.item;
     const overZone = e.over?.id as string | undefined;
-    if (!product || !overZone) return;
-    if (overZone !== product.zone) return;
-    placeProduct(product);
+    if (!item || !overZone) return;
+    if (overZone !== item.zone) return;
+    placeItem(item);
+  }
+
+  function persistDraftAndRedirectToLogin() {
+    const picks: Record<string, { source: "catalog" | "wardrobe"; id: string }> = {};
+    for (const [zone, item] of Object.entries(slots)) {
+      if (item) picks[zone] = { source: item.source, id: item.id };
+    }
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(picks));
+    router.push("/login?callbackUrl=/build");
+  }
+
+  function onSaveClick() {
+    if (!authenticated) {
+      persistDraftAndRedirectToLogin();
+      return;
+    }
+    setSaveOpen(true);
   }
 
   async function saveOutfit() {
     if (!authenticated) {
-      router.push("/login?callbackUrl=/build");
+      persistDraftAndRedirectToLogin();
       return;
     }
     setSaving(true);
     setSaveError(null);
     const items = Object.entries(slots)
       .filter(([, p]) => p)
-      .map(([zone, p]) => ({ productId: p!.id, zone }));
+      .map(([zone, p]) => ({ source: p!.source, id: p!.id, zone }));
 
     const res = await fetch("/api/outfits", {
       method: "POST",
@@ -157,9 +227,11 @@ export function OutfitBuilder({
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       setSaveError(data.error ?? "Could not save outfit.");
+      toast("Could not save outfit — try again", "error");
       return;
     }
     const data = await res.json();
+    toast("Outfit saved");
     router.push(`/outfit/${data.outfit.id}`);
   }
 
@@ -169,7 +241,7 @@ export function OutfitBuilder({
         {/* Sidebar: tabs + item grid */}
         <div>
           <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-line pb-3">
-            {TABS.map((tab) => (
+            {tabs.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab)}
@@ -186,10 +258,17 @@ export function OutfitBuilder({
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {tabProducts.map((product) => (
-              <SidebarProduct key={product.id} product={product} onClick={() => placeProduct(product)} />
+            {tabItems.map((item) => (
+              <SidebarItem key={`${item.source}-${item.id}`} item={item} onClick={() => placeItem(item)} />
             ))}
-            {tabProducts.length === 0 && (
+            {tabItems.length === 0 && activeTab.source === "wardrobe" && (
+              <p className="col-span-full py-10 text-center text-sm text-ink-faint">
+                {authenticated
+                  ? "Your wardrobe is empty — add pieces there first."
+                  : "Sign in to build with your own wardrobe."}
+              </p>
+            )}
+            {tabItems.length === 0 && activeTab.source === "catalog" && (
               <p className="col-span-full py-10 text-center text-sm text-ink-faint">
                 No pieces in this category yet.
               </p>
@@ -206,7 +285,7 @@ export function OutfitBuilder({
 
             <div className="flex flex-col gap-2">
               {MANNEQUIN_ZONES.map(({ zone, label }) => (
-                <CanvasSlot key={zone} zone={zone} label={label} product={slots[zone] ?? null} onClear={() => clearSlot(zone)} />
+                <CanvasSlot key={zone} zone={zone} label={label} item={slots[zone] ?? null} onClear={() => clearSlot(zone)} />
               ))}
             </div>
 
@@ -215,7 +294,7 @@ export function OutfitBuilder({
             </p>
             <div className="grid grid-cols-2 gap-2">
               {ACCESSORY_ZONES.map(({ zone, label }) => (
-                <CanvasSlot key={zone} zone={zone} label={label} product={slots[zone] ?? null} onClear={() => clearSlot(zone)} compact />
+                <CanvasSlot key={zone} zone={zone} label={label} item={slots[zone] ?? null} onClear={() => clearSlot(zone)} compact />
               ))}
             </div>
 
@@ -234,7 +313,7 @@ export function OutfitBuilder({
               <Button
                 className="mt-6 w-full"
                 disabled={filledItems.length === 0}
-                onClick={() => setSaveOpen(true)}
+                onClick={onSaveClick}
               >
                 Save outfit
               </Button>
@@ -264,8 +343,8 @@ export function OutfitBuilder({
       <DragOverlay>
         {dragging && (
           <div className="w-28 border border-ink bg-paper-raised p-1 shadow-lg">
-            <div className="relative aspect-[3/4]">
-              <Image src={dragging.image} alt="" fill unoptimized className="object-cover" />
+            <div className="relative aspect-[3/4] bg-line-soft">
+              {dragging.image && <Image src={dragging.image} alt="" fill unoptimized className="object-cover" />}
             </div>
           </div>
         )}
@@ -274,10 +353,10 @@ export function OutfitBuilder({
   );
 }
 
-function SidebarProduct({ product, onClick }: { product: ProductDTO; onClick: () => void }) {
+function SidebarItem({ item, onClick }: { item: BuilderItem; onClick: () => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: `product-${product.id}`,
-    data: { product },
+    id: `${item.source}-${item.id}`,
+    data: { item },
   });
   // dnd-kit attaches aria/event attributes only once mounted; spreading them
   // during the initial render would mismatch the server-rendered markup.
@@ -294,10 +373,18 @@ function SidebarProduct({ product, onClick }: { product: ProductDTO; onClick: ()
       )}
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-line-soft">
-        <Image src={product.image} alt={product.name} fill unoptimized sizes="140px" className="object-cover" />
+        {item.image ? (
+          <Image src={item.image} alt={item.name} fill unoptimized sizes="140px" className="object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center font-display text-xs text-ink-faint">
+            {item.brand}
+          </div>
+        )}
       </div>
-      <p className="mt-2 truncate text-[11px] font-semibold uppercase tracking-[0.06em]">{product.brand}</p>
-      <p className="truncate text-xs text-ink-soft">{formatPrice(product.price, product.currency)}</p>
+      <p className="mt-2 truncate text-[11px] font-semibold uppercase tracking-[0.06em]">{item.brand}</p>
+      <p className="truncate text-xs text-ink-soft">
+        {item.price > 0 ? formatPrice(item.price, item.currency) : item.color}
+      </p>
       <button
         type="button"
         onClick={(e) => {
@@ -305,7 +392,7 @@ function SidebarProduct({ product, onClick }: { product: ProductDTO; onClick: ()
           onClick();
         }}
         aria-label="Add to outfit"
-        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-paper text-ink opacity-0 shadow transition-opacity group-hover:opacity-100"
+        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-paper/90 text-ink opacity-80 shadow transition-opacity hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
       >
         <Plus size={14} />
       </button>
@@ -319,13 +406,13 @@ function SidebarProduct({ product, onClick }: { product: ProductDTO; onClick: ()
 function CanvasSlot({
   zone,
   label,
-  product,
+  item,
   onClear,
   compact,
 }: {
   zone: string;
   label: string;
-  product: ProductDTO | null;
+  item: BuilderItem | null;
   onClear: () => void;
   compact?: boolean;
 }) {
@@ -337,18 +424,20 @@ function CanvasSlot({
       className={cn(
         "flex items-center gap-3 border border-dashed border-line px-3 py-2 transition-colors",
         isOver && "border-ink bg-line-soft",
-        product && "border-solid",
+        item && "border-solid",
         compact && "flex-col items-stretch gap-1 text-center"
       )}
     >
-      {product ? (
+      {item ? (
         <>
           <div className={cn("relative shrink-0 overflow-hidden bg-line-soft", compact ? "aspect-[3/4] w-full" : "h-14 w-11")}>
-            <Image src={product.image} alt={product.name} fill unoptimized sizes="80px" className="object-cover" />
+            {item.image && <Image src={item.image} alt={item.name} fill unoptimized sizes="80px" className="object-cover" />}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.06em]">{product.brand}</p>
-            <p className="truncate text-xs text-ink-soft">{formatPrice(product.price, product.currency)}</p>
+            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.06em]">{item.brand}</p>
+            <p className="truncate text-xs text-ink-soft">
+              {item.price > 0 ? formatPrice(item.price, item.currency) : item.source === "wardrobe" ? "Yours" : item.color}
+            </p>
           </div>
           <button onClick={onClear} aria-label={`Remove ${label}`} className="shrink-0 text-ink-faint hover:text-accent">
             <X size={14} />

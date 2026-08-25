@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { COLOR_SWATCH } from "@/lib/constants";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const TIER_LABEL: Record<string, string> = {
   luxury: "Designer",
@@ -39,5 +40,21 @@ export function BrandCard({
         ))}
       </div>
     </Link>
+  );
+}
+
+export function BrandCardSkeleton() {
+  return (
+    <div className="flex flex-col justify-between border border-line bg-paper-raised p-6">
+      <div className="flex items-start justify-between">
+        <Skeleton className="h-7 w-24" />
+        <Skeleton className="h-5 w-16" />
+      </div>
+      <div className="mt-8 flex gap-1.5">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-3 w-3 rounded-full" />
+        ))}
+      </div>
+    </div>
   );
 }

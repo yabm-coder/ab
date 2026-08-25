@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +9,28 @@ import { formatPrice } from "@/lib/utils";
 import { OutfitDetailActions } from "@/components/outfit/OutfitDetailActions";
 import { CommentForm } from "@/components/outfit/CommentForm";
 import { avatarPlaceholder } from "@/lib/placeholder";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const outfit = await getOutfitById(id);
+  if (!outfit || !outfit.isPublic) return { title: "Outfit" };
+
+  const brands = [...new Set(outfit.items.map((i) => i.product?.brand.name ?? i.wardrobeItem?.brand ?? "Yours"))];
+  const title = outfit.name;
+  const description = `${brands.join(" · ")} — ${formatPrice(outfit.totalPrice)}. Built on StyleMatch by ${outfit.owner.name ?? outfit.owner.username}.`;
+
+  return {
+    title,
+    description,
+    // og:image is supplied automatically by the sibling opengraph-image.tsx
+    // file convention for this route segment.
+    openGraph: { title: `${title} | StyleMatch`, description },
+  };
+}
 
 export default async function OutfitDetailPage({
   params,
@@ -32,11 +55,21 @@ export default async function OutfitDetailPage({
     <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-8">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <div className="grid grid-cols-2 gap-2">
-          {outfit.items.map((item) => (
-            <div key={item.id} className="relative aspect-[3/4] overflow-hidden bg-line-soft">
-              <Image src={item.product.imageUrl} alt={item.product.name} fill unoptimized className="object-cover" />
-            </div>
-          ))}
+          {outfit.items.map((item) => {
+            const image = item.product?.imageUrl ?? item.wardrobeItem?.imageUrl ?? null;
+            const name = item.product?.name ?? item.wardrobeItem?.brand ?? "Your piece";
+            return (
+              <div key={item.id} className="relative aspect-[3/4] overflow-hidden bg-line-soft">
+                {image ? (
+                  <Image src={image} alt={name} fill unoptimized className="object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center font-display text-sm text-ink-faint">
+                    {name}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div>
@@ -70,22 +103,39 @@ export default async function OutfitDetailPage({
           <div className="mt-8 border-t border-line-soft pt-6">
             <p className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-ink-faint">Pieces</p>
             <ul className="flex flex-col gap-3">
-              {outfit.items.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={`/product/${item.product.id}`}
-                    className="flex items-center justify-between text-sm hover:text-ink"
-                  >
+              {outfit.items.map((item) => {
+                if (item.product) {
+                  return (
+                    <li key={item.id}>
+                      <Link
+                        href={`/product/${item.product.id}`}
+                        className="flex items-center justify-between text-sm hover:text-ink"
+                      >
+                        <span className="text-ink-soft">
+                          <span className="font-semibold uppercase tracking-[0.06em] text-ink">
+                            {item.product.brand.name}
+                          </span>{" "}
+                          — {item.product.name}
+                        </span>
+                        <span>{formatPrice(item.product.price, item.product.currency)}</span>
+                      </Link>
+                    </li>
+                  );
+                }
+                const w = item.wardrobeItem;
+                return (
+                  <li key={item.id} className="flex items-center justify-between text-sm">
                     <span className="text-ink-soft">
                       <span className="font-semibold uppercase tracking-[0.06em] text-ink">
-                        {item.product.brand.name}
+                        {w?.brand}
                       </span>{" "}
-                      — {item.product.name}
+                      — {w?.color}{" "}
+                      <span className="text-ink-faint">(from their wardrobe)</span>
                     </span>
-                    <span>{formatPrice(item.product.price, item.product.currency)}</span>
-                  </Link>
-                </li>
-              ))}
+                    <span>{w?.price != null ? formatPrice(w.price) : "—"}</span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

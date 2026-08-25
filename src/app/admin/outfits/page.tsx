@@ -1,8 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { toggleOutfitPublic, deleteOutfit } from "@/app/admin/actions";
 import { formatPrice } from "@/lib/utils";
+import { AdminErrorBanner } from "@/components/admin/AdminFormControls";
 
-export default async function AdminOutfitsPage() {
+export default async function AdminOutfitsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const outfits = await prisma.outfit.findMany({
     include: { owner: true, _count: { select: { likes: true, comments: true } } },
     orderBy: { createdAt: "desc" },
@@ -10,7 +16,9 @@ export default async function AdminOutfitsPage() {
   });
 
   return (
-    <table className="w-full text-left text-sm">
+    <div>
+      <AdminErrorBanner error={error} />
+      <table className="w-full text-left text-sm">
       <thead>
         <tr className="border-b border-line text-xs uppercase tracking-[0.08em] text-ink-faint">
           <th className="py-2">Name</th>
@@ -46,6 +54,7 @@ export default async function AdminOutfitsPage() {
           </tr>
         ))}
       </tbody>
-    </table>
+      </table>
+    </div>
   );
 }

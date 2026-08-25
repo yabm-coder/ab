@@ -1,7 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { setUserRole } from "@/app/admin/actions";
+import { AdminErrorBanner } from "@/components/admin/AdminFormControls";
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -9,6 +15,8 @@ export default async function AdminUsersPage() {
   });
 
   return (
+    <div>
+    <AdminErrorBanner error={error} />
     <table className="w-full text-left text-sm">
       <thead>
         <tr className="border-b border-line text-xs uppercase tracking-[0.08em] text-ink-faint">
@@ -39,5 +47,6 @@ export default async function AdminUsersPage() {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }

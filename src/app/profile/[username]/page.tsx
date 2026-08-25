@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -6,13 +7,31 @@ import { avatarPlaceholder } from "@/lib/placeholder";
 import { OutfitCard } from "@/components/product/OutfitCard";
 import { toOutfitCard } from "@/lib/outfits";
 import { FollowButton } from "@/components/profile/FollowButton";
+import { OwnOutfitMenu } from "@/components/profile/OwnOutfitMenu";
 import { Badge } from "@/components/ui/Badge";
 
 const outfitInclude = {
   owner: true,
-  items: { include: { product: { include: { brand: true } } } },
+  items: { include: { product: { include: { brand: true } }, wardrobeItem: true } },
   likes: true,
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}): Promise<Metadata> {
+  const { username } = await params;
+  const user = await prisma.user.findUnique({ where: { username } });
+  if (!user) return { title: "Profile not found" };
+
+  const title = user.name ? `${user.name} (@${user.username})` : `@${user.username}`;
+  return {
+    title,
+    description: user.bio ?? `See ${user.username}'s outfits on StyleMatch.`,
+    robots: user.isPublic ? undefined : { index: false },
+  };
+}
 
 export default async function ProfilePage({
   params,
@@ -111,7 +130,12 @@ export default async function ProfilePage({
         </div>
       )}
 
-      <ProfileSection title={`${profileUser.username}'s outfits`} outfits={ownedOutfits.map(toOutfitCard)} empty="No outfits created yet." />
+      <ProfileSection
+        title={`${profileUser.username}'s outfits`}
+        outfits={ownedOutfits.map(toOutfitCard)}
+        empty="No outfits created yet."
+        ownerControls={isOwnProfile}
+      />
       <ProfileSection title="Liked outfits" outfits={likedOutfits.map(toOutfitCard)} empty="No liked outfits yet." />
       {isOwnProfile && (
         <ProfileSection title="Saved outfits" outfits={savedOutfits.map(toOutfitCard)} empty="No saved outfits yet." />
@@ -124,10 +148,12 @@ function ProfileSection({
   title,
   outfits,
   empty,
+  ownerControls,
 }: {
   title: string;
   outfits: ReturnType<typeof toOutfitCard>[];
   empty: string;
+  ownerControls?: boolean;
 }) {
   return (
     <section className="border-b border-line-soft py-10 last:border-none">
@@ -137,7 +163,11 @@ function ProfileSection({
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
           {outfits.map((o) => (
-            <OutfitCard key={o.id} outfit={o} />
+            <OutfitCard
+              key={o.id}
+              outfit={o}
+              actions={ownerControls ? <OwnOutfitMenu outfitId={o.id} isPublic={o.isPublic} /> : undefined}
+            />
           ))}
         </div>
       )}

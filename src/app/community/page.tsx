@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCommunityFeed } from "@/lib/outfits";
 import { OutfitCard } from "@/components/product/OutfitCard";
 import { Button } from "@/components/ui/Button";
+
+export const metadata: Metadata = {
+  title: "Community",
+  description: "Real outfits from real people, mixing designer and everyday brands.",
+};
 
 export default async function CommunityPage() {
   const outfits = await getCommunityFeed(60);

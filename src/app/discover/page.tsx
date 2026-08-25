@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import { getProducts, getBrands, getCategories, getStyles } from "@/lib/products";
 import { ProductCard } from "@/components/product/ProductCard";
 import { DiscoverFilters } from "@/components/discover/DiscoverFilters";
 import { COLORS } from "@/lib/constants";
+import { getWishlistProductIds } from "@/lib/wishlist";
+import { auth } from "@/lib/auth";
+
+export const metadata: Metadata = {
+  title: "Discover",
+  description:
+    "Browse the full catalog across every brand, from designer to budget — filter by style, color, price and category.",
+};
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -24,7 +33,8 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Sea
   const isNew = first(sp.new) === "true";
   const q = first(sp.q) ?? "";
 
-  const [products, brands, categories, styles] = await Promise.all([
+  const session = await auth();
+  const [products, brands, categories, styles, wishlistIds] = await Promise.all([
     getProducts({
       brandSlugs,
       categorySlugs,
@@ -42,6 +52,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Sea
     getBrands(),
     getCategories(),
     getStyles(),
+    getWishlistProductIds(session?.user?.id),
   ]);
 
   return (
@@ -69,7 +80,12 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Sea
           ) : (
             <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
               {products.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  authenticated={Boolean(session?.user?.id)}
+                  wishlisted={wishlistIds.has(p.id)}
+                />
               ))}
             </div>
           )}

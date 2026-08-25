@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
-import { X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 type Facet = { slug: string; name: string };
 
@@ -37,6 +38,17 @@ export function DiscoverFilters({
   const [isPending, startTransition] = useTransition();
   const [minPrice, setMinPrice] = useState(current.minPrice);
   const [maxPrice, setMaxPrice] = useState(current.maxPrice);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // lock background scroll while the mobile filter sheet is open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
 
   const applyParams = useCallback(
     (mutate: (params: URLSearchParams) => void) => {
@@ -111,15 +123,17 @@ export function DiscoverFilters({
     current.trending ||
     current.isNew;
 
-  return (
-    <aside className={cn("flex flex-col gap-8", isPending && "opacity-60")}>
-      <div className="flex items-center justify-between">
+  const clearButton = Boolean(hasFilters) && (
+    <button onClick={clearAll} className="flex items-center gap-1 text-xs text-ink-faint hover:text-ink">
+      <X size={12} /> Clear
+    </button>
+  );
+
+  const filterContent = (
+    <>
+      <div className="hidden items-center justify-between lg:flex">
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Filters</span>
-        {Boolean(hasFilters) && (
-          <button onClick={clearAll} className="flex items-center gap-1 text-xs text-ink-faint hover:text-ink">
-            <X size={12} /> Clear
-          </button>
-        )}
+        {clearButton}
       </div>
 
       <FilterGroup label="Quick">
@@ -216,7 +230,60 @@ export function DiscoverFilters({
           />
         </div>
       </FilterGroup>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile trigger */}
+      <div className="mb-6 lg:hidden">
+        <button
+          onClick={() => setMobileOpen(true)}
+          className="flex items-center gap-2 border border-line px-4 py-2 text-xs font-medium uppercase tracking-[0.1em] text-ink"
+        >
+          <SlidersHorizontal size={14} strokeWidth={1.5} />
+          Filters
+          {Boolean(hasFilters) && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
+        </button>
+      </div>
+
+      {/* Desktop sidebar */}
+      <aside className={cn("hidden flex-col gap-8 lg:flex", isPending && "opacity-60")}>
+        {filterContent}
+      </aside>
+
+      {/* Mobile sheet */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            aria-label="Close filters"
+            className="absolute inset-0 bg-ink/40"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col border-t border-line bg-paper animate-fade-in-up">
+            <div className="flex items-center justify-between border-b border-line-soft px-5 py-4">
+              <span className="text-sm font-semibold uppercase tracking-[0.14em] text-ink">Filters</span>
+              <div className="flex items-center gap-4">
+                {clearButton}
+                <button
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close filters"
+                  className="flex h-8 w-8 items-center justify-center text-ink-soft hover:text-ink"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-5 py-6">{filterContent}</div>
+            <div className="border-t border-line-soft p-4">
+              <Button className="w-full" onClick={() => setMobileOpen(false)}>
+                Show results
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
