@@ -54,6 +54,7 @@ export function toProductDTO(p: ProductWithRelations): ProductDTO {
 export type ProductFilters = {
   brandSlugs?: string[];
   categorySlugs?: string[];
+  zones?: string[];
   styleSlugs?: string[];
   colors?: string[];
   gender?: string;
@@ -77,6 +78,9 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   }
   if (filters.categorySlugs?.length) {
     where.category = { slug: { in: filters.categorySlugs } };
+  }
+  if (filters.zones?.length) {
+    where.category = { ...(where.category as object), zone: { in: filters.zones } };
   }
   if (filters.styleSlugs?.length) {
     where.styles = { some: { style: { slug: { in: filters.styleSlugs } } } };

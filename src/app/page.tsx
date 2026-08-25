@@ -140,8 +140,8 @@ export default async function HomePage() {
               the AI stylist assemble it from real pieces across every brand in the catalog.
             </p>
             <div>
-              <Button href="/build" variant="primary">
-                Start building
+              <Button href="/assistant" variant="primary">
+                Ask the AI stylist
               </Button>
             </div>
           </div>

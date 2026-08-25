@@ -5,6 +5,7 @@ import { NavUserMenu } from "@/components/layout/NavUserMenu";
 
 const LINKS = [
   { href: "/discover", label: "Discover" },
+  { href: "/assistant", label: "AI Stylist" },
   { href: "/community", label: "Community" },
   { href: "/wardrobe", label: "Wardrobe" },
   { href: "/brands", label: "Brands" },

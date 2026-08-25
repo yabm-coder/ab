@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { computeCompatibility } from "@/lib/outfit-scoring";
 
 const schema = z.object({
   name: z.string().min(1).max(80),
@@ -51,29 +52,13 @@ export async function POST(req: Request) {
     products.reduce((sum, p) => sum + p.price, 0) +
     wardrobeItems.reduce((sum, w) => sum + (w.price ?? 0), 0);
 
-  let compatibility = 0;
-  if (items.length >= 2) {
-    const tagSets = products.map((p) => new Set(p.styles.map((s) => s.styleId)));
-    // wardrobe items have no known style tags — they contribute an empty
-    // set, which is a neutral (not artificially high or low) contribution.
-    for (let i = 0; i < wardrobeItems.length; i++) tagSets.push(new Set());
-    let overlapSum = 0;
-    let pairs = 0;
-    for (let i = 0; i < tagSets.length; i++) {
-      for (let j = i + 1; j < tagSets.length; j++) {
-        const a = tagSets[i];
-        const b = tagSets[j];
-        const intersection = [...a].filter((x) => b.has(x)).length;
-        const union = new Set([...a, ...b]).size || 1;
-        overlapSum += intersection / union;
-        pairs++;
-      }
-    }
-    const avg = pairs ? overlapSum / pairs : 0;
-    compatibility = Math.round(45 + avg * 50);
-  } else if (items.length === 1) {
-    compatibility = 60;
-  }
+  // wardrobe items have no known style tags — they contribute an empty
+  // set, which is a neutral (not artificially high or low) contribution.
+  const tagSets = [
+    ...products.map((p) => p.styles.map((s) => s.styleId)),
+    ...wardrobeItems.map(() => [] as string[]),
+  ];
+  const compatibility = computeCompatibility(tagSets);
 
   const firstItem = items[0];
   const coverImageUrl =

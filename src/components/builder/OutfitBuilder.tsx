@@ -19,6 +19,7 @@ import { X, Plus, GripVertical } from "lucide-react";
 import type { BuilderItem, ProductDTO } from "@/lib/types";
 import { productToBuilderItem } from "@/lib/products";
 import { useMounted } from "@/lib/useMounted";
+import { computeCompatibility } from "@/lib/outfit-scoring";
 import { formatPrice, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Input, Label } from "@/components/ui/Input";
@@ -67,22 +68,7 @@ const ACCESSORY_ZONES = [
 ];
 
 function compatibilityScore(items: BuilderItem[]) {
-  if (items.length === 0) return 0;
-  if (items.length === 1) return 60;
-  let overlapSum = 0;
-  let pairs = 0;
-  for (let i = 0; i < items.length; i++) {
-    for (let j = i + 1; j < items.length; j++) {
-      const a = new Set(items[i].styleTags);
-      const b = new Set(items[j].styleTags);
-      const intersection = [...a].filter((x) => b.has(x)).length;
-      const union = new Set([...a, ...b]).size || 1;
-      overlapSum += intersection / union;
-      pairs++;
-    }
-  }
-  const avg = pairs ? overlapSum / pairs : 0;
-  return Math.round(45 + avg * 50);
+  return computeCompatibility(items.map((i) => i.styleTags));
 }
 
 export function OutfitBuilder({
