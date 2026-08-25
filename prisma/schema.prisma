@@ -1,0 +1,199 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Een Company is het abonnee-account (het installatiebedrijf). Users horen
+// bij een Company. Dit model is bewust al voorbereid op meerdere medewerkers
+// per bedrijf (toekomstige uitbreiding), ook al ondersteunt de MVP-UI nu nog
+// maar één gebruiker per bedrijf.
+// ---------------------------------------------------------------------------
+
+enum Plan {
+  STARTER
+  PRO
+  BUSINESS
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  trade     String? // vakgebied, bv. "Loodgieter", "Elektricien", "HVAC"
+  kvkNumber String?
+  address   String?
+  postalCode String?
+  city      String?
+  phone     String?
+  email     String?
+  iban      String?
+  vatRate   Float    @default(21)
+  plan      Plan     @default(STARTER)
+
+  // Standaard follow-up schema in dagen na versturen, bv. [2,5,10]
+  followUpSchedule String @default("[2,5,10]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  customers Customer[]
+  inquiries Inquiry[]
+  quotes    Quote[]
+}
+
+enum UserRole {
+  OWNER
+  MEMBER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(OWNER)
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id      String @id @default(cuid())
+  name    String
+  email   String?
+  phone   String?
+  address String?
+  postalCode String?
+  city    String?
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  inquiries Inquiry[]
+  quotes    Quote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum InquiryChannel {
+  HANDMATIG
+  EMAIL
+  WHATSAPP
+  TELEFOON
+  FORMULIER
+}
+
+enum InquiryStatus {
+  NIEUW
+  GEANALYSEERD
+  OFFERTE_GEMAAKT
+  GEARCHIVEERD
+}
+
+// Een Inquiry is de binnenkomende klantaanvraag (de ruwe tekst) die door de
+// AI wordt geanalyseerd voordat er een offerte van gemaakt wordt.
+model Inquiry {
+  id      String         @id @default(cuid())
+  channel InquiryChannel @default(HANDMATIG)
+  status  InquiryStatus  @default(NIEUW)
+  rawText String
+
+  // Resultaat van de AI-analyse, opgeslagen als JSON string:
+  // { summary, detectedInfo: {...}, missingInfo: string[], suggestedQuestions: string[] }
+  aiAnalysis String?
+
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+
+  quotes Quote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum QuoteStatus {
+  CONCEPT // AI-concept, nog niet gecontroleerd
+  GOEDGEKEURD // ondernemer heeft goedgekeurd, nog niet verzonden
+  VERZONDEN // verzonden naar klant, wacht op reactie
+  GEWONNEN
+  VERLOREN
+}
+
+model Quote {
+  id            String      @id @default(cuid())
+  quoteNumber   String      @unique
+  title         String
+  status        QuoteStatus @default(CONCEPT)
+  introText     String?
+  notes         String?
+  vatRate       Float       @default(21)
+
+  generatedByAi Boolean  @default(false)
+  approvedAt    DateTime?
+  sentAt        DateTime?
+  respondedAt   DateTime?
+
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  inquiryId  String?
+  inquiry    Inquiry? @relation(fields: [inquiryId], references: [id])
+
+  items     QuoteItem[]
+  followUps FollowUp[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([companyId, status])
+}
+
+model QuoteItem {
+  id          String  @id @default(cuid())
+  description String
+  quantity    Float   @default(1)
+  unit        String  @default("stuk")
+  unitPrice   Float
+  position    Int     @default(0)
+
+  quoteId String
+  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
+
+enum FollowUpStatus {
+  GEPLAND
+  VERZONDEN
+  GEANNULEERD
+}
+
+// Een geplande follow-up (bv. dag 2, 5, 10 na versturen van de offerte).
+model FollowUp {
+  id          String         @id @default(cuid())
+  scheduledAt DateTime
+  dayOffset   Int
+  status      FollowUpStatus @default(GEPLAND)
+  message     String?
+  sentAt      DateTime?
+
+  quoteId String
+  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([quoteId, status])
+}
