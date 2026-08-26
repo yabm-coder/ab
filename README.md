@@ -25,8 +25,11 @@ npm run db:seed               # vult de database met demo-merken
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Maak een account aan via **Registreren** —
+Open [http://localhost:5173](http://localhost:5173). Maak een account aan via **Registreren** —
 de app werkt volledig lokaal, ook zonder AI-sleutel (zie hieronder).
+
+> De dev- en productieserver draaien bewust op poort **5173** in plaats van de Next.js-standaard
+> 3000 (zie `dev`/`start` scripts in `package.json`). Gebruik dus altijd `localhost:5173`.
 
 ## Environment variables
 
@@ -36,7 +39,7 @@ Zie `.env.example`. Belangrijkste variabelen:
 | --- | --- | --- |
 | `DATABASE_URL` | Ja | `file:./dev.db` voor lokale SQLite. Zet dit om naar een PostgreSQL-connectiestring voor productie. |
 | `AUTH_SECRET` | Ja | Sessies/JWT's van Auth.js. Genereer met `openssl rand -base64 32`. |
-| `NEXTAUTH_URL` | Ja (lokaal) | `http://localhost:3000` |
+| `NEXTAUTH_URL` | Ja (lokaal) | `http://localhost:5173` |
 | `NEXT_PUBLIC_APP_URL` | Nee | Gebruikt voor metadata/OG-tags. |
 | `ANTHROPIC_API_KEY` | Nee | Zonder deze key gebruikt de AI Pitch Generator een deterministische demo-generator (geen externe calls). Met een geldige key genereert `/api/generate-pitch` echte AI-pitches via Claude. |
 | `ANTHROPIC_MODEL` | Nee | Standaard `claude-sonnet-5`. |
