@@ -2,8 +2,20 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Loader2, CheckCircle2, Send, Trophy, ThumbsDown, Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  Plus,
+  Trash2,
+  Loader2,
+  CheckCircle2,
+  Send,
+  Trophy,
+  ThumbsDown,
+  Save,
+  FileText,
+  AlertTriangle,
+  FlaskConical,
+} from "lucide-react";
+import { Button, LinkButton } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,10 +35,15 @@ export type QuoteEditorProps = {
   status: "CONCEPT" | "GOEDGEKEURD" | "VERZONDEN" | "GEWONNEN" | "VERLOREN";
   quoteNumber: string;
   customerName: string;
+  customerEmail: string | null;
   vatRate: number;
   generatedByAi: boolean;
   sentAt: string | null;
   approvedAt: string | null;
+  emailConfigured: boolean;
+  emailAttempts: number;
+  emailError: string | null;
+  lastEmailAttemptAt: string | null;
   followUps: { id: string; dayOffset: number; scheduledAt: string; status: string }[];
   initial: {
     title: string;
@@ -45,10 +62,15 @@ export function QuoteEditor({
   status,
   quoteNumber,
   customerName,
+  customerEmail,
   vatRate,
   generatedByAi,
   sentAt,
   approvedAt,
+  emailConfigured,
+  emailAttempts,
+  emailError,
+  lastEmailAttemptAt,
   followUps,
   initial,
 }: QuoteEditorProps) {
@@ -57,6 +79,7 @@ export function QuoteEditor({
   const [introText, setIntroText] = useState(initial.introText);
   const [notes, setNotes] = useState(initial.notes);
   const [items, setItems] = useState<QuoteDraftItem[]>(initial.items.length ? initial.items : [emptyItem()]);
+  const [emailInput, setEmailInput] = useState(customerEmail ?? "");
   const [pending, startTransition] = useTransition();
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,8 +87,21 @@ export function QuoteEditor({
   const editable = status === "CONCEPT" || status === "GOEDGEKEURD";
   const totals = useMemo(() => calculateQuoteTotals(items, vatRate), [items, vatRate]);
 
+  // Een eerdere verzendpoging is alleen "mislukt" te tonen zolang de offerte
+  // niet alsnog succesvol is verzonden.
+  const lastAttemptFailed = status === "GOEDGEKEURD" && emailAttempts > 0 && Boolean(emailError);
+
   function currentData(): QuoteEditData {
     return { title, introText, notes, items };
+  }
+
+  function handleSend() {
+    setError(null);
+    if (!emailInput.trim()) {
+      setError("Vul eerst een geldig e-mailadres voor de klant in.");
+      return;
+    }
+    runAction(() => sendQuoteAction(quoteId, emailInput.trim()), "Offerte verstuurd naar de klant.");
   }
 
   function updateItem(index: number, patch: Partial<QuoteDraftItem>) {
@@ -102,6 +138,12 @@ export function QuoteEditor({
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {status !== "CONCEPT" && (
+            <LinkButton href={`/offertes/${quoteId}/pdf`} target="_blank" variant="secondary">
+              <FileText className="h-4 w-4" />
+              PDF bekijken
+            </LinkButton>
+          )}
           {editable && (
             <Button
               variant="secondary"
@@ -124,12 +166,9 @@ export function QuoteEditor({
             </Button>
           )}
           {status === "GOEDGEKEURD" && (
-            <Button
-              disabled={pending}
-              onClick={() => runAction(() => sendQuoteAction(quoteId), "Offerte verstuurd naar de klant.")}
-            >
+            <Button disabled={pending} onClick={handleSend}>
               <Send className="h-4 w-4" />
-              Versturen naar klant
+              {emailAttempts > 0 ? "Opnieuw proberen" : "Versturen naar klant"}
             </Button>
           )}
           {status === "VERZONDEN" && (
@@ -161,6 +200,28 @@ export function QuoteEditor({
           goedkeuring kan de offerte verstuurd worden — de AI verstuurt nooit zelfstandig.
         </p>
       )}
+      {status === "GOEDGEKEURD" && !emailConfigured && (
+        <p className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 px-4 py-3 text-sm text-warning-800">
+          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            E-mailverzending is nog niet geconfigureerd op de server (<code>RESEND_API_KEY</code>{" "}
+            ontbreekt). U kunt de PDF wel bekijken, maar er kan nog geen echte e-mail naar de klant
+            verstuurd worden. De offerte wordt nooit als &quot;verzonden&quot; gemarkeerd zonder dat
+            er daadwerkelijk een e-mail is afgeleverd.
+          </span>
+        </p>
+      )}
+      {lastAttemptFailed && (
+        <p className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            Laatste verzendpoging{lastEmailAttemptAt ? ` op ${formatDateTime(lastEmailAttemptAt)}` : ""}{" "}
+            is mislukt: {emailError}. De offerte staat nog op &quot;Goedgekeurd&quot; en is niet
+            verzonden. Probeer het opnieuw via de knop hierboven ({emailAttempts}{" "}
+            {emailAttempts === 1 ? "poging" : "pogingen"} tot nu toe).
+          </span>
+        </p>
+      )}
       {pending && (
         <p className="flex items-center gap-1.5 text-sm text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin" /> Bezig…
@@ -172,6 +233,27 @@ export function QuoteEditor({
         </p>
       )}
       {error && <p className="rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-700">{error}</p>}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Verzendgegevens</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Label htmlFor="customerEmail">E-mailadres klant</Label>
+          <Input
+            id="customerEmail"
+            type="email"
+            value={emailInput}
+            disabled={!editable}
+            placeholder="klant@voorbeeld.nl"
+            onChange={(e) => setEmailInput(e.target.value)}
+          />
+          <p className="mt-1.5 text-xs text-slate-500">
+            De offerte-PDF wordt naar dit adres gemaild zodra u op &quot;Versturen naar klant&quot;
+            klikt.
+          </p>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -304,7 +386,7 @@ export function QuoteEditor({
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-slate-600">
             {approvedAt && <p>Goedgekeurd op {formatDateTime(approvedAt)}</p>}
-            {sentAt && <p>Verstuurd op {formatDateTime(sentAt)}</p>}
+            {sentAt && <p>E-mail met PDF-bijlage verzonden op {formatDateTime(sentAt)}</p>}
             {followUps.length > 0 && (
               <ul className="mt-2 space-y-1.5">
                 {followUps.map((f) => (

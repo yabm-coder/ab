@@ -40,6 +40,11 @@ model Company {
   // Standaard follow-up schema in dagen na versturen, bv. [2,5,10]
   followUpSchedule String @default("[2,5,10]")
 
+  // Aantal dagen dat een offerte geldig is, en optionele algemene
+  // voorwaarden — beide worden afgedrukt op de offerte-PDF.
+  quoteValidityDays Int     @default(30)
+  termsText         String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -146,6 +151,15 @@ model Quote {
   approvedAt    DateTime?
   sentAt        DateTime?
   respondedAt   DateTime?
+
+  // Status van de laatste (poging tot) e-mailverzending. `sentAt` +
+  // status=VERZONDEN betekent dat de e-mail écht succesvol is afgeleverd.
+  // Bij een mislukte poging blijft de offertestatus ongewijzigd, maar
+  // registreren we hier wel de foutmelding en het aantal pogingen zodat de
+  // ondernemer dit kan zien en opnieuw kan proberen.
+  emailAttempts      Int       @default(0)
+  emailError         String?
+  lastEmailAttemptAt DateTime?
 
   companyId  String
   company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)

@@ -23,6 +23,8 @@ const settingsSchema = z.object({
       const parts = val.split(",").map((p) => p.trim());
       return parts.every((p) => /^\d+$/.test(p));
     }, "Gebruik een kommagescheiden lijst van dagen, bv. 2,5,10"),
+  quoteValidityDays: z.coerce.number().int().min(1).max(365),
+  termsText: z.string().optional(),
 });
 
 export async function updateCompanySettingsAction(
@@ -43,6 +45,8 @@ export async function updateCompanySettingsAction(
     iban: formData.get("iban") || undefined,
     vatRate: formData.get("vatRate"),
     followUpSchedule: formData.get("followUpSchedule"),
+    quoteValidityDays: formData.get("quoteValidityDays"),
+    termsText: formData.get("termsText") || undefined,
   });
 
   if (!parsed.success) {
@@ -74,6 +78,8 @@ export async function updateCompanySettingsAction(
       iban: parsed.data.iban || null,
       vatRate: parsed.data.vatRate,
       followUpSchedule: schedule,
+      quoteValidityDays: parsed.data.quoteValidityDays,
+      termsText: parsed.data.termsText || null,
     },
   });
 

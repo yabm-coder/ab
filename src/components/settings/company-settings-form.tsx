@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Label, FieldError } from "@/components/ui/input";
+import { Input, Label, FieldError, Textarea } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { updateCompanySettingsAction } from "@/lib/company/actions";
 import type { FormState } from "@/lib/auth/actions";
@@ -89,6 +89,36 @@ export function CompanySettingsForm({ company }: { company: Company }) {
             Kommagescheiden lijst met dagen, bv. &quot;2, 5, 10&quot;. Dit schema wordt gebruikt zodra u
             een offerte verstuurt.
           </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Offerte-PDF</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <Label htmlFor="quoteValidityDays">Geldigheidsduur offerte (dagen)</Label>
+            <Input
+              id="quoteValidityDays"
+              name="quoteValidityDays"
+              type="number"
+              min={1}
+              max={365}
+              defaultValue={company.quoteValidityDays}
+            />
+            <FieldError>{state.fieldErrors?.quoteValidityDays}</FieldError>
+          </div>
+          <div>
+            <Label htmlFor="termsText">Algemene voorwaarden (optioneel)</Label>
+            <Textarea
+              id="termsText"
+              name="termsText"
+              rows={4}
+              defaultValue={company.termsText ?? ""}
+              placeholder="Wordt onderaan de offerte-PDF afgedrukt, indien ingevuld."
+            />
+          </div>
         </CardContent>
       </Card>
 
