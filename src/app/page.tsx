@@ -7,11 +7,14 @@ import {
   UserCheck,
   Send,
   Clock,
-  Check,
   LayoutDashboard,
+  ShieldCheck,
+  Users,
 } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ProductPreview } from "@/components/marketing/product-preview";
 
 const WORKFLOW_STEPS = [
   {
@@ -57,37 +60,10 @@ const FEATURES = [
   },
 ];
 
-const PLANS = [
-  {
-    name: "Starter",
-    price: 49,
-    description: "Voor zelfstandige vakmensen die net starten met AI-offertes.",
-    features: ["Tot 25 offertes per maand", "AI-offerte-assistent", "Automatische follow-ups", "1 gebruiker"],
-  },
-  {
-    name: "Pro",
-    price: 99,
-    description: "Voor groeiende installatiebedrijven met meerdere aanvragen per dag.",
-    features: [
-      "Onbeperkt aantal offertes",
-      "AI-offerte-assistent",
-      "Automatische follow-ups",
-      "Tot 5 gebruikers",
-      "Prioriteit ondersteuning",
-    ],
-    highlighted: true,
-  },
-  {
-    name: "Business",
-    price: 199,
-    description: "Voor bedrijven met meerdere vestigingen of teams.",
-    features: [
-      "Alles uit Pro",
-      "Onbeperkt aantal gebruikers",
-      "Koppelingen (WhatsApp, e-mail, boekhouding)",
-      "Dedicated accountmanager",
-    ],
-  },
+const PLAN_TEASERS = [
+  { name: "Starter", price: 49 },
+  { name: "Pro", price: 99 },
+  { name: "Business", price: 199 },
 ];
 
 function Nav() {
@@ -98,12 +74,12 @@ function Nav() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
             <Sparkles className="h-4.5 w-4.5" />
           </span>
-          <span className="text-base font-semibold tracking-tight text-slate-900">Offerto</span>
+          <span className="text-base font-semibold tracking-tight text-brand-900">Offerto</span>
         </Link>
         <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-          <a href="#hoe-het-werkt" className="hover:text-slate-900">Hoe het werkt</a>
-          <a href="#functies" className="hover:text-slate-900">Functies</a>
-          <a href="#prijzen" className="hover:text-slate-900">Prijzen</a>
+          <a href="#hoe-het-werkt" className="hover:text-brand-900">Hoe het werkt</a>
+          <a href="#functies" className="hover:text-brand-900">Functies</a>
+          <a href="#prijzen" className="hover:text-brand-900">Prijzen</a>
         </nav>
         <div className="flex items-center gap-2">
           <LinkButton href="/login" variant="ghost" size="sm">Inloggen</LinkButton>
@@ -121,39 +97,65 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
-              <Sparkles className="h-3.5 w-3.5 text-brand-600" />
-              AI offerte-assistent voor installatiebedrijven
-            </span>
-            <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
-              Van klantaanvraag naar professionele offerte in enkele minuten
-            </h1>
-            <p className="mt-5 text-lg text-slate-600">
-              Offerto helpt loodgieters, elektriciens, HVAC- en warmtepompbedrijven om aanvragen te
-              analyseren, offertes op te stellen en klanten automatisch op te volgen — zonder
-              tijdrovend administratief werk.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <LinkButton href="/register" size="lg">
-                Start gratis proefperiode
-                <ArrowRight className="h-4 w-4" />
-              </LinkButton>
-              <LinkButton href="/login" variant="secondary" size="lg">
-                Ik heb al een account
-              </LinkButton>
+        <section className="relative overflow-hidden bg-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(circle_at_50%_0%,var(--color-brand-100),transparent_65%)] opacity-70"
+          />
+          <div className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
+                <Sparkles className="h-3.5 w-3.5 text-brand-600" />
+                AI offerte-assistent voor Nederlandse installatiebedrijven
+              </span>
+              <h1 className="mt-6 text-4xl font-semibold tracking-tight text-brand-900 sm:text-5xl">
+                Van klantaanvraag naar professionele offerte in enkele minuten
+              </h1>
+              <p className="mt-5 text-lg text-slate-600">
+                Offerto helpt loodgieters, elektriciens, HVAC- en warmtepompbedrijven om aanvragen te
+                analyseren, offertes op te stellen en klanten automatisch op te volgen — zonder
+                tijdrovend administratief werk.
+              </p>
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <LinkButton href="/register" size="lg">
+                  Start gratis — maak je eerste offerte
+                  <ArrowRight className="h-4 w-4" />
+                </LinkButton>
+                <LinkButton href="/login" variant="secondary" size="lg">
+                  Ik heb al een account
+                </LinkButton>
+              </div>
+              <p className="mt-4 text-sm text-slate-500">Geen creditcard nodig · Direct te testen in demo-modus</p>
             </div>
-            <p className="mt-4 text-sm text-slate-400">Geen creditcard nodig · Direct te testen in demo-modus</p>
+
+            <div className="mt-16">
+              <p className="mb-4 text-center text-xs font-medium uppercase tracking-wide text-slate-500">
+                Zo werkt Offerto in de praktijk
+              </p>
+              <ProductPreview />
+            </div>
+          </div>
+        </section>
+
+        {/* Kernboodschap */}
+        <section className="bg-slate-50">
+          <div className="mx-auto max-w-4xl px-4 py-14 text-center sm:px-6">
+            <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xl font-semibold tracking-tight text-brand-900 sm:text-2xl">
+              <span>Minder administratie.</span>
+              <span aria-hidden="true" className="text-brand-300">·</span>
+              <span>Meer offertes verstuurd.</span>
+              <span aria-hidden="true" className="text-brand-300">·</span>
+              <span>Meer opdrachten gewonnen.</span>
+            </p>
           </div>
         </section>
 
         {/* Probleem/oplossing */}
-        <section className="border-y border-slate-100 bg-white">
+        <section className="bg-white">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                <h2 className="text-2xl font-semibold tracking-tight text-brand-900">
                   Herkenbaar? Aanvragen stapelen zich op.
                 </h2>
                 <p className="mt-3 text-slate-600">
@@ -164,7 +166,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                <h2 className="text-2xl font-semibold tracking-tight text-brand-900">
                   Offerto automatiseert dit proces
                 </h2>
                 <p className="mt-3 text-slate-600">
@@ -178,30 +180,47 @@ export default function LandingPage() {
         </section>
 
         {/* Hoe het werkt */}
-        <section id="hoe-het-werkt" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900">Hoe het werkt</h2>
-            <p className="mt-3 text-slate-600">Van eerste bericht tot betaalde opdracht, in vier stappen.</p>
+        <section id="hoe-het-werkt" className="bg-slate-50">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="text-3xl font-semibold tracking-tight text-brand-900">Hoe het werkt</h2>
+              <p className="mt-3 text-slate-600">Van eerste bericht tot betaalde opdracht, in vier stappen.</p>
+            </div>
+            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {WORKFLOW_STEPS.map((step, index) => (
+                <Card key={step.title} className="p-6">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                    <step.icon className="h-5 w-5" />
+                  </div>
+                  <p className="mt-4 text-xs font-medium text-brand-600">Stap {index + 1}</p>
+                  <h3 className="mt-1 text-base font-semibold text-brand-900">{step.title}</h3>
+                  <p className="mt-1.5 text-sm text-slate-600">{step.description}</p>
+                </Card>
+              ))}
+            </div>
           </div>
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((step, index) => (
-              <Card key={step.title} className="p-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                  <step.icon className="h-5 w-5" />
-                </div>
-                <p className="mt-4 text-xs font-medium text-brand-600">Stap {index + 1}</p>
-                <h3 className="mt-1 text-base font-semibold text-slate-900">{step.title}</h3>
-                <p className="mt-1.5 text-sm text-slate-600">{step.description}</p>
-              </Card>
-            ))}
+        </section>
+
+        {/* Vertrouwen / controle */}
+        <section className="bg-white">
+          <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+              <ShieldCheck className="h-5.5 w-5.5" />
+            </div>
+            <h2 className="mt-4 text-2xl font-semibold tracking-tight text-brand-900">U houdt de controle</h2>
+            <p className="mt-3 text-slate-600">
+              AI maakt de offerte. Jij bepaalt wanneer deze wordt verstuurd. Offerto stelt een
+              offerte voor, maar verstuurt nooit zelfstandig een document naar uw klant — dat doet
+              u zelf, met één bewuste klik.
+            </p>
           </div>
         </section>
 
         {/* Functies */}
-        <section id="functies" className="border-y border-slate-100 bg-white">
+        <section id="functies" className="bg-slate-50">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
+              <h2 className="text-3xl font-semibold tracking-tight text-brand-900">
                 Eén workflow, uitstekend uitgevoerd
               </h2>
               <p className="mt-3 text-slate-600">
@@ -215,7 +234,7 @@ export default function LandingPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                     <feature.icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-base font-semibold text-slate-900">{feature.title}</h3>
+                  <h3 className="mt-4 text-base font-semibold text-brand-900">{feature.title}</h3>
                   <p className="mt-1.5 text-sm text-slate-600">{feature.description}</p>
                 </Card>
               ))}
@@ -223,39 +242,44 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Prijzen */}
-        <section id="prijzen" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
-              Eerlijke prijzen, geen verrassingen
-            </h2>
-            <p className="mt-3 text-slate-600">Maandelijks opzegbaar. Begin met een gratis proefperiode.</p>
+        {/* Social proof (placeholder, geen verzonnen klanten) */}
+        <section className="bg-white">
+          <div className="mx-auto max-w-2xl px-4 py-14 text-center sm:px-6">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+              <Users className="h-5 w-5" />
+            </div>
+            <h2 className="mt-4 text-lg font-semibold text-brand-900">Binnenkort: ervaringen van onze klanten</h2>
+            <p className="mt-2 text-sm text-slate-500">
+              We werken op dit moment samen met de eerste installatiebedrijven. Zodra we hun
+              ervaringen mogen delen, verschijnen ze hier.
+            </p>
           </div>
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PLANS.map((plan) => (
-              <Card
-                key={plan.name}
-                className={`flex flex-col p-6 ${plan.highlighted ? "border-brand-300 ring-2 ring-brand-100" : ""}`}
-              >
-                <h3 className="text-lg font-semibold text-slate-900">{plan.name}</h3>
-                <p className="mt-1 text-sm text-slate-500">{plan.description}</p>
-                <p className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-                  €{plan.price}
-                  <span className="text-base font-normal text-slate-500">/maand</span>
-                </p>
-                <ul className="mt-6 flex-1 space-y-2.5">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-sm text-slate-600">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success-600" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <LinkButton href="/register" className="mt-6" variant={plan.highlighted ? "primary" : "secondary"}>
-                  Start proefperiode
-                </LinkButton>
-              </Card>
-            ))}
+        </section>
+
+        {/* Prijzen */}
+        <section id="prijzen" className="bg-slate-50">
+          <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24">
+            <Card className="p-8 text-center">
+              <p className="text-xs font-medium uppercase tracking-wide text-brand-600">Prijzen</p>
+              <p className="mt-3 text-4xl font-semibold tracking-tight text-brand-900">
+                Vanaf €49
+                <span className="text-lg font-normal text-slate-500">/maand</span>
+              </p>
+              <p className="mt-2 text-slate-600">Start eenvoudig en schaal mee met je bedrijf.</p>
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                {PLAN_TEASERS.map((plan) => (
+                  <Badge key={plan.name} tone="slate">
+                    {plan.name} · €{plan.price}/maand
+                  </Badge>
+                ))}
+              </div>
+
+              <LinkButton href="/register" size="lg" className="mt-8">
+                Start gratis — maak je eerste offerte
+                <ArrowRight className="h-4 w-4" />
+              </LinkButton>
+            </Card>
           </div>
         </section>
 
@@ -269,10 +293,17 @@ export default function LandingPage() {
               Sluit u aan bij installatiebedrijven die met Offerto sneller offertes versturen.
             </p>
             <div className="mt-8 flex justify-center">
-              <LinkButton href="/register" size="lg" className="bg-white text-brand-900 hover:bg-brand-50">
-                Start gratis proefperiode
+              {/* Bewust geen LinkButton-variant hergebruikt: die combineert
+                  altijd wit-op-blauw óf blauw-op-wit, nooit de hier benodigde
+                  "wit-op-navy" combinatie, en overlappende Tailwind-klassen
+                  zouden onvoorspelbaar met elkaar kunnen botsen. */}
+              <Link
+                href="/register"
+                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-5 text-base font-medium text-brand-900 transition-colors duration-150 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                Start gratis — maak je eerste offerte
                 <ArrowRight className="h-4 w-4" />
-              </LinkButton>
+              </Link>
             </div>
           </div>
         </section>
