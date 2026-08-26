@@ -42,7 +42,7 @@ Zie `.env.example`. Belangrijkste variabelen:
 | `NEXTAUTH_URL` | Ja (lokaal) | `http://localhost:5173` |
 | `NEXT_PUBLIC_APP_URL` | Nee | Gebruikt voor metadata/OG-tags. |
 | `ANTHROPIC_API_KEY` | Nee | Zonder deze key gebruikt de AI Pitch Generator een deterministische demo-generator (geen externe calls). Met een geldige key genereert `/api/generate-pitch` echte AI-pitches via Claude. |
-| `ANTHROPIC_MODEL` | Nee | Standaard `claude-sonnet-5`. |
+| `ANTHROPIC_MODEL` | Nee | Standaard `claude-opus-5`. |
 
 ## Belangrijke architectuurkeuzes
 
