@@ -1,0 +1,252 @@
+// CollabMatch — Prisma schema
+// SQLite for local development. Swap the datasource to PostgreSQL for production
+// by changing `provider` and `DATABASE_URL` — the schema itself is portable.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Auth / account
+// ---------------------------------------------------------------------------
+
+enum Role {
+  CREATOR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(CREATOR)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  creatorProfile CreatorProfile?
+  subscription   Subscription?
+}
+
+// ---------------------------------------------------------------------------
+// Creator profile
+// ---------------------------------------------------------------------------
+
+model CreatorProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Basics
+  fullName    String
+  creatorName String
+  instagram   String?
+  tiktok      String?
+  website     String?
+  niche       String
+  location    String
+
+  // Audience & performance
+  followers      Int    @default(0)
+  avgViews       Int    @default(0)
+  engagementRate Float  @default(0)
+  targetAudience String @default("")
+
+  // Stored as comma-separated values (SQLite has no native scalar list type).
+  // Use the helpers in `src/lib/list.ts` to read/write these fields.
+  contentCategories     String @default("")
+  desiredBrands         String @default("")
+  desiredCollaborations String @default("")
+
+  onboardingCompleted Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  savedBrands SavedBrand[]
+  pitches     Pitch[]
+  outreach    Outreach[]
+  deals       Deal[]
+}
+
+// ---------------------------------------------------------------------------
+// Brands (demo/dummy data in the MVP — clearly flagged via `isDemo`)
+// ---------------------------------------------------------------------------
+
+enum CollaborationType {
+  UGC
+  INSTAGRAM
+  TIKTOK
+  PRODUCT_REVIEW
+  AFFILIATE
+  OTHER
+}
+
+model Brand {
+  id          String @id @default(cuid())
+  name        String
+  slug        String @unique
+  category    String
+  industry    String
+  description String
+  website     String
+  location    String
+
+  budgetMin Int
+  budgetMax Int
+
+  // Comma-separated CollaborationType values and freeform niche tags.
+  collaborationTypes String
+  targetNiches       String
+
+  isDemo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  savedBy  SavedBrand[]
+  pitches  Pitch[]
+  outreach Outreach[]
+  deals    Deal[]
+}
+
+model SavedBrand {
+  id               String         @id @default(cuid())
+  creatorProfileId String
+  creatorProfile   CreatorProfile @relation(fields: [creatorProfileId], references: [id], onDelete: Cascade)
+  brandId          String
+  brand            Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+
+  @@unique([creatorProfileId, brandId])
+}
+
+// ---------------------------------------------------------------------------
+// AI-generated pitches
+// ---------------------------------------------------------------------------
+
+model Pitch {
+  id               String         @id @default(cuid())
+  creatorProfileId String
+  creatorProfile   CreatorProfile @relation(fields: [creatorProfileId], references: [id], onDelete: Cascade)
+  brandId          String
+  brand            Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  collaborationType CollaborationType
+  content           String
+  isAiGenerated     Boolean           @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  outreach Outreach[]
+}
+
+// ---------------------------------------------------------------------------
+// CRM — outreach pipeline
+// ---------------------------------------------------------------------------
+
+enum OutreachStatus {
+  SAVED
+  PITCH_READY
+  CONTACTED
+  REPLIED
+  NEGOTIATING
+  WON
+  LOST
+}
+
+model Outreach {
+  id               String         @id @default(cuid())
+  creatorProfileId String
+  creatorProfile   CreatorProfile @relation(fields: [creatorProfileId], references: [id], onDelete: Cascade)
+  brandId          String
+  brand            Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  pitchId          String?
+  pitch            Pitch?         @relation(fields: [pitchId], references: [id], onDelete: SetNull)
+
+  status        OutreachStatus @default(SAVED)
+  notes         String         @default("")
+  lastContactAt DateTime?
+  dealValue     Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  followUps FollowUp[]
+  deals     Deal[]
+
+  @@unique([creatorProfileId, brandId])
+}
+
+model FollowUp {
+  id         String   @id @default(cuid())
+  outreachId String
+  outreach   Outreach @relation(fields: [outreachId], references: [id], onDelete: Cascade)
+  dueDate    DateTime
+  note       String   @default("")
+  completed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Deals
+// ---------------------------------------------------------------------------
+
+enum DealStatus {
+  NEGOTIATING
+  WON
+  LOST
+}
+
+model Deal {
+  id               String         @id @default(cuid())
+  creatorProfileId String
+  creatorProfile   CreatorProfile @relation(fields: [creatorProfileId], references: [id], onDelete: Cascade)
+  brandId          String
+  brand            Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  outreachId       String?
+  outreach         Outreach?      @relation(fields: [outreachId], references: [id], onDelete: SetNull)
+
+  status      DealStatus @default(NEGOTIATING)
+  value       Int
+  dealDate    DateTime   @default(now())
+  description String     @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Subscriptions (Stripe-ready, no live billing wired up yet)
+// ---------------------------------------------------------------------------
+
+enum PlanTier {
+  FREE
+  CREATOR
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  TRIALING
+}
+
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan   PlanTier           @default(FREE)
+  status SubscriptionStatus @default(ACTIVE)
+
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  currentPeriodEnd     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
