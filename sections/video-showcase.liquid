@@ -1,4 +1,6 @@
 <section class="video-showcase" data-animate>
+  {%- assign fallback_video_mp4 = 'atelier-maroc-craftsmanship.mp4' -%}
+  {%- assign fallback_video_webm = 'atelier-maroc-craftsmanship.webm' -%}
   <div class="video-showcase__intro">
     {%- if section.settings.eyebrow != blank -%}<p class="section-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
     <h2 class="section-heading">{{ section.settings.heading }}</h2>
@@ -19,6 +21,21 @@
             image_size: '1920x',
             class: 'video-showcase__video'
         }}
+      </div>
+    {%- elsif fallback_video_mp4 != blank -%}
+      <div class="video-showcase__player">
+        <video
+          class="video-showcase__video"
+          autoplay
+          loop
+          muted
+          playsinline
+          disablepictureinpicture
+          preload="auto"
+        >
+          <source src="{{ fallback_video_mp4 | asset_url }}" type="video/mp4">
+          <source src="{{ fallback_video_webm | asset_url }}" type="video/webm">
+        </video>
       </div>
     {%- else -%}
       <div class="video-showcase__poster">

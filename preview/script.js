@@ -214,6 +214,37 @@
 
     renderCart();
 
+    /* Craftsmanship video: force a fallback source if the primary one
+       never becomes playable (covers browsers/builds that silently fail
+       to decode the first <source> without advancing to the next one,
+       which can happen with data: URIs). */
+    var craftVideo = document.querySelector('.video-showcase__video');
+    if (craftVideo) {
+      var triedFallback = false;
+      var fallbackTimer = setTimeout(function () {
+        if (craftVideo.readyState === 0) tryNextSource();
+      }, 2500);
+
+      function tryNextSource() {
+        if (triedFallback) return;
+        triedFallback = true;
+        clearTimeout(fallbackTimer);
+        var sources = craftVideo.querySelectorAll('source');
+        var next = null;
+        for (var i = 0; i < sources.length; i++) {
+          if (sources[i].src !== craftVideo.currentSrc) { next = sources[i]; break; }
+        }
+        if (next) {
+          craftVideo.src = next.src;
+          craftVideo.load();
+          craftVideo.play().catch(function () {});
+        }
+      }
+
+      craftVideo.addEventListener('error', tryNextSource);
+      craftVideo.addEventListener('loadedmetadata', function () { clearTimeout(fallbackTimer); });
+    }
+
     /* Newsletter (demo submit) */
     var newsletterForm = document.querySelector('[data-newsletter-form]');
     if (newsletterForm) {

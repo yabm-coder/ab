@@ -405,8 +405,10 @@ p { margin: 0; }
 .video-showcase__intro { text-align: center; max-width: 38rem; margin: 0 auto 3rem; }
 .video-showcase__subtext { color: rgb(var(--color-text-muted)); margin-top: 1rem; }
 .video-showcase__frame { border-radius: 4px; overflow: hidden; }
-.video-showcase__poster { position: relative; aspect-ratio: 16 / 9; background: rgb(var(--color-background-alt)); }
-.video-showcase__poster img { width: 100%; height: 100%; object-fit: cover; }
+.video-showcase__poster,
+.video-showcase__player { position: relative; aspect-ratio: 16 / 9; background: rgb(var(--color-background-alt)); }
+.video-showcase__poster img,
+.video-showcase__video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-showcase__editor-note {
   position: absolute;
   bottom: 1rem; left: 1rem; right: 1rem;
@@ -417,7 +419,8 @@ p { margin: 0; }
   border-radius: 2px;
 }
 @media (max-width: 749px) {
-  .video-showcase__poster { aspect-ratio: 9 / 16; max-height: 80vh; }
+  .video-showcase__poster,
+  .video-showcase__player { aspect-ratio: 9 / 16; max-height: 80vh; }
 }
 
 /* Handmade features
