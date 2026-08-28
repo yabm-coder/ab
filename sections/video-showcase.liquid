@@ -1,0 +1,65 @@
+<section class="video-showcase" data-animate>
+  <div class="video-showcase__intro">
+    {%- if section.settings.eyebrow != blank -%}<p class="section-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="section-heading">{{ section.settings.heading }}</h2>
+    {%- if section.settings.subtext != blank -%}<p class="video-showcase__subtext">{{ section.settings.subtext }}</p>{%- endif -%}
+  </div>
+
+  <div class="video-showcase__frame">
+    {%- if section.settings.video != blank -%}
+      <div class="video-showcase__player">
+        {{
+          section.settings.video
+          | video_tag:
+            autoplay: true,
+            loop: true,
+            muted: true,
+            playsinline: true,
+            controls: false,
+            image_size: '1920x',
+            class: 'video-showcase__video'
+        }}
+      </div>
+    {%- else -%}
+      <div class="video-showcase__poster">
+        {%- if section.settings.poster_image != blank -%}
+          <img
+            src="{{ section.settings.poster_image | image_url: width: 1920 }}"
+            srcset="{{ section.settings.poster_image | image_url: width: 960 }} 960w, {{ section.settings.poster_image | image_url: width: 1600 }} 1600w, {{ section.settings.poster_image | image_url: width: 1920 }} 1920w"
+            sizes="100vw"
+            width="{{ section.settings.poster_image.width }}"
+            height="{{ section.settings.poster_image.height }}"
+            alt="{{ section.settings.poster_image.alt | escape }}"
+            loading="lazy"
+          >
+        {%- else -%}
+          <img src="{{ 'product-aardewerken-pot-1.jpg' | asset_url }}" alt="Marokkaans vakmanschap" width="1122" height="1402" loading="lazy">
+        {%- endif -%}
+        {%- if request.design_mode -%}
+          <p class="video-showcase__editor-note">Nog geen video geselecteerd. Voeg hierboven een video toe via "Video" in dit sectie-instellingenpaneel.</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Video showcase",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Kleine tekst boven titel", "default": "VAN MAROKKO NAAR JOUW INTERIEUR" },
+    { "type": "text", "id": "heading", "label": "Titel", "default": "Een ambacht dat generaties meegaat." },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Ondertekst",
+      "default": "Met de hand gevormd. Met karakter gemaakt. Geen twee stukken zijn precies hetzelfde."
+    },
+    { "type": "video", "id": "video", "label": "Video", "info": "Upload hier de video. Speelt automatisch af, zonder geluid, in een lus." },
+    { "type": "image_picker", "id": "poster_image", "label": "Afbeelding (zolang er geen video is geüpload)" }
+  ],
+  "presets": [
+    { "name": "Video showcase" }
+  ]
+}
+{% endschema %}

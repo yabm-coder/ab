@@ -1,0 +1,28 @@
+{% if section.settings.enable %}
+<div class="announcement-bar">
+  <p class="announcement-bar__text">{{ section.settings.text }}</p>
+</div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Aankondigingsbalk",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable",
+      "label": "Aankondigingsbalk tonen",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Tekst",
+      "default": "100% Handgemaakt in Marokko — Traditioneel vakmanschap, met de hand gevormd"
+    }
+  ],
+  "presets": [
+    { "name": "Aankondigingsbalk" }
+  ]
+}
+{% endschema %}

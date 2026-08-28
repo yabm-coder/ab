@@ -1,0 +1,69 @@
+{
+  "sections": {
+    "intro": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "handmade": {
+      "type": "our-story",
+      "settings": {
+        "image_position": "left",
+        "fallback_photo": "pot",
+        "eyebrow": "HANDGEMAAKT KARAKTER",
+        "heading": "Gevormd door mensenhanden, niet door machines.",
+        "text": "<p>Elke pot en vaas in onze collectie wordt met de hand gevormd door Marokkaanse ambachtslieden. Geen twee bewegingen zijn identiek, en dat is precies zichtbaar in het eindresultaat: subtiele oneffenheden, unieke vormen en een natuurlijke uitstraling die machinaal werk niet kan evenaren.</p>",
+        "link_label": "",
+        "link": ""
+      }
+    },
+    "shapes": {
+      "type": "our-story",
+      "settings": {
+        "image_position": "right",
+        "fallback_photo": "vaas",
+        "eyebrow": "TRADITIONELE VORMEN",
+        "heading": "Vormen die hun oorsprong kennen.",
+        "text": "<p>De vormen van onze potten en vazen zijn geïnspireerd op traditioneel Marokkaans aardewerk. Ronde buiken, smalle halzen en stevige voeten: vormen die al generaties lang met de hand worden nagemaakt en doorgegeven.</p>",
+        "link_label": "",
+        "link": ""
+      }
+    },
+    "painting": {
+      "type": "our-story",
+      "settings": {
+        "image_position": "left",
+        "fallback_photo": "vaas",
+        "eyebrow": "BESCHILDERING",
+        "heading": "Met de hand beschilderd, patroon voor patroon.",
+        "text": "<p>Waar stukken met de hand worden beschilderd, gebeurt dat met traditionele patronen en kleuren. Elk patroon wordt met precisie en geduld aangebracht, waardoor er kleine, karakteristieke verschillen ontstaan tussen exemplaren.</p>",
+        "link_label": "",
+        "link": ""
+      }
+    },
+    "unique": {
+      "type": "our-story",
+      "settings": {
+        "image_position": "right",
+        "fallback_photo": "pot",
+        "eyebrow": "UNIEK KARAKTER",
+        "heading": "Geen twee stukken zijn hetzelfde.",
+        "text": "<p>Natuurlijke verschillen in vorm, kleur en structuur horen bij handwerk. Wij zien dit niet als imperfectie, maar als het bewijs van authentiek vakmanschap. Zo krijgt jouw interieur een stuk met een eigen, onvervalst karakter.</p>",
+        "link_label": "",
+        "link": ""
+      }
+    },
+    "gallery": {
+      "type": "detail-gallery",
+      "blocks": {
+        "g1": { "type": "image", "settings": { "caption": "Natuurlijke structuur van het aardewerk" } },
+        "g2": { "type": "image", "settings": { "caption": "Handgeschilderde details" } }
+      },
+      "block_order": ["g1", "g2"],
+      "settings": {
+        "eyebrow": "IN DETAIL",
+        "heading": "Het bewijs van het ambacht."
+      }
+    }
+  },
+  "order": ["intro", "handmade", "shapes", "painting", "unique", "gallery"]
+}

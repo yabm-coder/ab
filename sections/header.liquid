@@ -1,0 +1,127 @@
+<header class="site-header{% if template.name == 'index' and section.settings.transparent_on_home %} site-header--transparent{% endif %}" data-site-header>
+  <div class="site-header__inner">
+    <button class="site-header__menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="MobileMenu">
+      {% render 'icon-menu' %}
+      <span class="visually-hidden">{{ 'general.accessibility.open_menu' | t }}</span>
+    </button>
+
+    <nav class="site-header__nav" aria-label="Hoofdmenu">
+      <ul class="site-header__nav-list">
+        <li><a href="{{ routes.root_url }}">{{ 'header.home' | t }}</a></li>
+        <li><a href="{{ section.settings.collection_link }}">{{ 'header.collection' | t }}</a></li>
+        <li><a href="{{ section.settings.story_link }}">{{ 'header.our_story' | t }}</a></li>
+        <li><a href="{{ section.settings.craftsmanship_link }}">{{ 'header.craftsmanship' | t }}</a></li>
+        <li><a href="{{ section.settings.contact_link }}">{{ 'header.contact' | t }}</a></li>
+      </ul>
+    </nav>
+
+    <a href="{{ routes.root_url }}" class="site-header__logo">
+      {%- if section.settings.logo != blank -%}
+        <img src="{{ section.settings.logo | image_url: width: 320 }}" alt="{{ shop.name }}" width="160" height="{{ 160 | divided_by: section.settings.logo.aspect_ratio }}" loading="eager">
+      {%- else -%}
+        <span class="site-header__logo-text">{{ shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    <div class="site-header__actions">
+      <button class="site-header__action" type="button" data-search-toggle aria-expanded="false" aria-controls="HeaderSearch">
+        {% render 'icon-search' %}
+        <span class="visually-hidden">{{ 'general.accessibility.open_search' | t }}</span>
+      </button>
+
+      {%- if shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}" class="site-header__action">
+          {% render 'icon-account' %}
+          <span class="visually-hidden">{{ 'header.account' | t }}</span>
+        </a>
+      {%- endif -%}
+
+      <button class="site-header__action site-header__cart-toggle" type="button" data-cart-toggle aria-expanded="false" aria-controls="CartDrawer">
+        {% render 'icon-cart' %}
+        <span class="visually-hidden">{{ 'general.accessibility.open_cart' | t }}</span>
+        <span class="site-header__cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="header-search" id="HeaderSearch" data-search-panel hidden>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="header-search__form">
+      <input type="hidden" name="type" value="product">
+      <input
+        class="header-search__input"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'general.search.placeholder' | t }}"
+        aria-label="{{ 'general.search.search' | t }}"
+      >
+      <button type="submit" class="header-search__submit">{% render 'icon-search' %}</button>
+      <button type="button" class="header-search__close" data-search-toggle>
+        {% render 'icon-close' %}
+        <span class="visually-hidden">{{ 'general.accessibility.close_search' | t }}</span>
+      </button>
+    </form>
+  </div>
+</header>
+
+<div class="mobile-menu" id="MobileMenu" data-mobile-menu hidden>
+  <div class="mobile-menu__panel">
+    <button class="mobile-menu__close" type="button" data-menu-toggle>
+      {% render 'icon-close' %}
+      <span class="visually-hidden">{{ 'general.accessibility.close_menu' | t }}</span>
+    </button>
+    <nav aria-label="Mobiel menu">
+      <ul class="mobile-menu__list">
+        <li><a href="{{ routes.root_url }}">{{ 'header.home' | t }}</a></li>
+        <li><a href="{{ section.settings.collection_link }}">{{ 'header.collection' | t }}</a></li>
+        <li><a href="{{ section.settings.story_link }}">{{ 'header.our_story' | t }}</a></li>
+        <li><a href="{{ section.settings.craftsmanship_link }}">{{ 'header.craftsmanship' | t }}</a></li>
+        <li><a href="{{ section.settings.contact_link }}">{{ 'header.contact' | t }}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="mobile-menu__backdrop" data-menu-toggle></div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "label": "Transparant boven de hero op de homepage",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "collection_link",
+      "label": "Link Collectie",
+      "default": "/collections/de-marokkaanse-collectie"
+    },
+    {
+      "type": "url",
+      "id": "story_link",
+      "label": "Link Ons verhaal",
+      "default": "/pages/ons-verhaal"
+    },
+    {
+      "type": "url",
+      "id": "craftsmanship_link",
+      "label": "Link Vakmanschap",
+      "default": "/pages/vakmanschap"
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Link Contact",
+      "default": "/pages/contact"
+    }
+  ]
+}
+{% endschema %}

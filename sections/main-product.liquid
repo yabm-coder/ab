@@ -1,0 +1,160 @@
+<section class="product" data-section-type="product">
+  <div class="product__inner">
+    <div class="product__gallery">
+      <div class="product__gallery-main" data-gallery-main>
+        {%- for media in product.media -%}
+          <div class="product__gallery-slide{% if forloop.first %} is-active{% endif %}" data-gallery-slide data-index="{{ forloop.index0 }}">
+            <img
+              src="{{ media | image_url: width: 1200 }}"
+              srcset="{{ media | image_url: width: 600 }} 600w, {{ media | image_url: width: 900 }} 900w, {{ media | image_url: width: 1200 }} 1200w, {{ media | image_url: width: 1600 }} 1600w"
+              sizes="(min-width: 990px) 50vw, 100vw"
+              width="{{ media.width }}"
+              height="{{ media.height }}"
+              alt="{{ media.alt | default: product.title | escape }}"
+              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+            >
+          </div>
+        {%- else -%}
+          <div class="product__gallery-slide is-active">
+            <img src="{{ 'product-aardewerken-pot-1.jpg' | asset_url }}" alt="{{ product.title | escape }}" width="1122" height="1402" loading="eager">
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if product.media.size > 1 -%}
+        <div class="product__gallery-thumbs" data-gallery-thumbs>
+          {%- for media in product.media -%}
+            <button type="button" class="product__gallery-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb data-index="{{ forloop.index0 }}">
+              <img src="{{ media | image_url: width: 200 }}" alt="" loading="lazy" width="80" height="80">
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="product__info">
+      <p class="badge badge--handmade">{{ 'products.product.handmade_badge' | t }}</p>
+      <h1 class="product__title">{{ product.title }}</h1>
+      <p class="product__price">
+        {{ product.price | money }}
+        {%- if product.compare_at_price > product.price -%}
+          <s class="product__price-compare">{{ product.compare_at_price | money }}</s>
+        {%- endif -%}
+      </p>
+
+      {%- if product.description != blank -%}
+        <div class="product__short-description">{{ product.description | strip_html | truncatewords: 45 }}</div>
+      {%- endif -%}
+
+      <script type="application/json" data-product-variants>{{ product.variants | json }}</script>
+
+      {% form 'product', product, id: 'ProductForm', class: 'product-form' %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" data-product-form-variant-id>
+
+        {%- if product.has_only_default_variant == false -%}
+          {%- for option in product.options_with_values -%}
+            <fieldset class="product-form__option">
+              <legend>{{ option.name }}</legend>
+              {%- for value in option.values -%}
+                <label class="product-form__option-value">
+                  <input type="radio" name="option-{{ option.position }}" value="{{ value | escape }}" {% if option.selected_value == value %}checked{% endif %}>
+                  <span>{{ value }}</span>
+                </label>
+              {%- endfor -%}
+            </fieldset>
+          {%- endfor -%}
+        {%- endif -%}
+
+        <div class="product-form__quantity">
+          <label for="Quantity">{{ 'products.product.quantity' | t }}</label>
+          <div class="quantity-selector">
+            <button type="button" class="quantity-selector__button" data-quantity-decrease aria-label="{{ 'products.product.decrease_quantity' | t }}">{% render 'icon-minus' %}</button>
+            <input type="number" id="Quantity" name="quantity" value="1" min="1" inputmode="numeric" data-quantity-input>
+            <button type="button" class="quantity-selector__button" data-quantity-increase aria-label="{{ 'products.product.increase_quantity' | t }}">{% render 'icon-plus' %}</button>
+          </div>
+        </div>
+
+        <div class="product-form__actions">
+          <button type="submit" name="add" class="button button--primary button--full"{% if product.available == false %} disabled{% endif %}>
+            {%- if product.available -%}
+              {{ 'products.product.add_to_cart' | t }}
+            {%- else -%}
+              {{ 'products.product.sold_out' | t }}
+            {%- endif -%}
+          </button>
+          {%- if product.available -%}
+            {{ form | payment_button }}
+          {%- endif -%}
+        </div>
+      {% endform %}
+
+      <div class="product__accordion">
+        {%- if product.description != blank -%}
+          <details class="product__accordion-item" open>
+            <summary>{{ 'products.product.description' | t }}</summary>
+            <div class="product__accordion-content">{{ product.description }}</div>
+          </details>
+        {%- endif -%}
+
+        <details class="product__accordion-item">
+          <summary>{{ 'products.product.craftsmanship' | t }}</summary>
+          <div class="product__accordion-content">
+            <p>{{ 'products.product.handmade_note' | t }}</p>
+          </div>
+        </details>
+
+        <details class="product__accordion-item">
+          <summary>{{ 'products.product.dimensions' | t }}</summary>
+          <div class="product__accordion-content">
+            {%- if product.metafields.custom.dimensions != blank -%}
+              <p>{{ product.metafields.custom.dimensions.value }}</p>
+            {%- else -%}
+              <p>{{ 'products.product.specs_coming_soon' | t }}</p>
+            {%- endif -%}
+          </div>
+        </details>
+
+        <details class="product__accordion-item">
+          <summary>{{ 'products.product.materials' | t }}</summary>
+          <div class="product__accordion-content">
+            {%- if product.metafields.custom.materials != blank -%}
+              <p>{{ product.metafields.custom.materials.value }}</p>
+            {%- else -%}
+              <p>{{ 'products.product.specs_coming_soon' | t }}</p>
+            {%- endif -%}
+          </div>
+        </details>
+
+        <details class="product__accordion-item">
+          <summary>{{ 'products.product.shipping_returns' | t }}</summary>
+          <div class="product__accordion-content">
+            {%- if shop.policies.shipping_policy != blank or shop.policies.refund_policy != blank -%}
+              {%- if shop.policies.shipping_policy != blank -%}<p><a href="{{ shop.policies.shipping_policy.url }}">{{ shop.policies.shipping_policy.title }}</a></p>{%- endif -%}
+              {%- if shop.policies.refund_policy != blank -%}<p><a href="{{ shop.policies.refund_policy.url }}">{{ shop.policies.refund_policy.title }}</a></p>{%- endif -%}
+            {%- else -%}
+              <p>{{ 'products.product.shipping_coming_soon' | t }}</p>
+            {%- endif -%}
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.show_related -%}
+    <div
+      class="product__recommendations"
+      data-product-recommendations
+      data-url="{{ routes.product_recommendations_url }}?section_id=product-recommendations&product_id={{ product.id }}&limit=4"
+      data-heading="{{ section.settings.related_heading | escape }}"
+    ></div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    { "type": "checkbox", "id": "show_related", "label": "Gerelateerde producten tonen", "default": true },
+    { "type": "text", "id": "related_heading", "label": "Titel gerelateerde producten", "default": "Ook interessant voor jou" }
+  ]
+}
+{% endschema %}

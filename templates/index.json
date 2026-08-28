@@ -1,0 +1,95 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "eyebrow": "100% HANDGEMAAKT IN MAROKKO",
+        "heading": "Traditie,\nmet de hand gevormd.",
+        "subtext": "Ontdek authentieke Marokkaanse potten en vazen, met de hand vervaardigd volgens traditioneel vakmanschap. Ieder stuk heeft zijn eigen karakter.",
+        "primary_label": "Ontdek de collectie",
+        "primary_link": "/collections/de-marokkaanse-collectie",
+        "secondary_label": "Ons verhaal",
+        "secondary_link": "/pages/ons-verhaal"
+      }
+    },
+    "featured_products": {
+      "type": "featured-product-editorial",
+      "blocks": {
+        "product-1": {
+          "type": "product",
+          "settings": {
+            "title": "Traditionele Marokkaanse Aardewerken Pot",
+            "price_label": "€159,99",
+            "description": "<p>Een authentieke traditionele Marokkaanse aardewerken pot, volledig met de hand vervaardigd in Marokko. De natuurlijke structuur, aardetinten en subtiele imperfecties geven ieder exemplaar een uniek karakter.</p><p>Een tijdloos statement piece waarin traditioneel Marokkaans vakmanschap en een modern interieur samenkomen.</p>",
+            "features": "100% handgemaakt in Marokko\nTraditioneel Marokkaans vakmanschap\nIeder exemplaar is uniek\nAuthentieke aardewerken uitstraling\nNatuurlijk gevormde details en imperfecties\nStatement piece voor het interieur",
+            "show_badge": true,
+            "badge_text": "100% HANDGEMAAKT IN MAROKKO",
+            "primary_button_label": "Bekijk product",
+            "show_quick_add": true
+          }
+        },
+        "product-2": {
+          "type": "product",
+          "settings": {
+            "title": "Handbeschilderde Marokkaanse Vaas",
+            "price_label": "€69,99",
+            "description": "<p>Een traditionele Marokkaanse vaas die volledig met de hand is vervaardigd en beschilderd. De karakteristieke kleuren en patronen geven ieder exemplaar een eigen uitstraling.</p><p>Een authentiek stukje Marokkaans vakmanschap voor een interieur dat mag opvallen.</p>",
+            "features": "100% handgemaakt in Marokko\nMet de hand beschilderd\nTraditionele Marokkaanse patronen\nIeder exemplaar is uniek\nAuthentiek vakmanschap\nDecoratief interieurstuk",
+            "show_badge": true,
+            "badge_text": "100% HANDGEMAAKT IN MAROKKO",
+            "primary_button_label": "Bekijk product",
+            "show_quick_add": true
+          }
+        }
+      },
+      "block_order": ["product-1", "product-2"],
+      "settings": {
+        "eyebrow": "DE COLLECTIE",
+        "heading": "Ieder stuk vertelt een verhaal",
+        "fallback_collection_link": "/collections/de-marokkaanse-collectie"
+      }
+    },
+    "video": {
+      "type": "video-showcase",
+      "settings": {
+        "eyebrow": "VAN MAROKKO NAAR JOUW INTERIEUR",
+        "heading": "Een ambacht dat generaties meegaat.",
+        "subtext": "Met de hand gevormd. Met karakter gemaakt. Geen twee stukken zijn precies hetzelfde."
+      }
+    },
+    "features": {
+      "type": "handmade-features",
+      "blocks": {
+        "f1": { "type": "feature", "settings": { "icon": "handmade", "title": "100% HANDGEMAAKT", "text": "Volledig met de hand vervaardigd in Marokko." } },
+        "f2": { "type": "feature", "settings": { "icon": "unique", "title": "IEDER STUK IS UNIEK", "text": "Kleine verschillen in vorm en afwerking horen bij het ambacht." } },
+        "f3": { "type": "feature", "settings": { "icon": "heritage", "title": "MAROKKAANS VAKMANSCHAP", "text": "Geïnspireerd door generaties traditioneel aardewerk." } },
+        "f4": { "type": "feature", "settings": { "icon": "authentic", "title": "AUTHENTIEK KARAKTER", "text": "Geen massaproductie, maar een product met een eigen uitstraling." } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": {}
+    },
+    "story": {
+      "type": "our-story",
+      "settings": {
+        "eyebrow": "ONS VERHAAL",
+        "heading": "Een stukje Marokko in huis.",
+        "text": "<p>Onze collectie brengt traditioneel Marokkaans vakmanschap naar moderne interieurs. Iedere pot en vaas wordt 100% met de hand gemaakt in Marokko. Juist de subtiele verschillen in vorm, kleur en structuur maken ieder stuk bijzonder.</p><p>Geen twee exemplaren zijn exact hetzelfde. Dat is geen imperfectie. Dat is het bewijs van het ambacht.</p>",
+        "link_label": "Lees ons verhaal",
+        "link": "/pages/ons-verhaal"
+      }
+    },
+    "gallery": {
+      "type": "detail-gallery",
+      "blocks": {
+        "g1": { "type": "image", "settings": { "caption": "Natuurlijke structuur van het aardewerk" } },
+        "g2": { "type": "image", "settings": { "caption": "Handgeschilderde patronen" } }
+      },
+      "block_order": ["g1", "g2"],
+      "settings": {
+        "eyebrow": "IN DETAIL",
+        "heading": "Waarom handgemaakt anders is."
+      }
+    }
+  },
+  "order": ["hero", "featured_products", "video", "features", "story", "gallery"]
+}

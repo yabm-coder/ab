@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64 }}">
+  {%- endif -%}
+
+  <title>
+    {{ page_title }}
+    {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+    {%- if current_page != 1 %} &ndash; pagina {{ current_page }}{% endif -%}
+    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  </title>
+
+  {% if page_description %}
+    <meta name="description" content="{{ page_description | escape }}">
+  {% endif %}
+
+  {%- style -%}
+    :root {
+      --color-background: {{ settings.color_background.red }}, {{ settings.color_background.green }}, {{ settings.color_background.blue }};
+      --color-background-alt: {{ settings.color_background_alt.red }}, {{ settings.color_background_alt.green }}, {{ settings.color_background_alt.blue }};
+      --color-text: {{ settings.color_text.red }}, {{ settings.color_text.green }}, {{ settings.color_text.blue }};
+      --color-text-muted: {{ settings.color_text_muted.red }}, {{ settings.color_text_muted.green }}, {{ settings.color_text_muted.blue }};
+      --color-terracotta: {{ settings.color_terracotta.red }}, {{ settings.color_terracotta.green }}, {{ settings.color_terracotta.blue }};
+      --color-olive: {{ settings.color_olive.red }}, {{ settings.color_olive.green }}, {{ settings.color_olive.blue }};
+      --color-border: {{ settings.color_border.red }}, {{ settings.color_border.green }}, {{ settings.color_border.blue }};
+      --color-button-background: {{ settings.color_button_background.red }}, {{ settings.color_button_background.green }}, {{ settings.color_button_background.blue }};
+      --color-button-text: {{ settings.color_button_text.red }}, {{ settings.color_button_text.green }}, {{ settings.color_button_text.blue }};
+      --font-heading-family: {{ settings.font_heading.family }}, serif;
+      --font-heading-style: {{ settings.font_heading.style }};
+      --font-body-family: {{ settings.font_body.family }}, sans-serif;
+      --font-body-style: {{ settings.font_body.style }};
+      --page-width: {{ settings.page_width }}px;
+      --spacing-sections: {{ settings.spacing_sections }}px;
+    }
+  {%- endstyle -%}
+
+  {{ 'base.css' | asset_url | stylesheet_tag }}
+
+  {{ settings.font_heading | font_face: font_display: 'swap' }}
+  {{ settings.font_body | font_face: font_display: 'swap' }}
+
+  <script>
+    window.routes = {
+      cartAddUrl: {{ routes.cart_add_url | json }},
+      cartChangeUrl: {{ routes.cart_change_url | json }},
+      cartUrl: {{ routes.cart_url | json }}
+    };
+  </script>
+  <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'header.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
+  {% if settings.enable_animations %}
+    <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
+  {% endif %}
+  {% if template.name == 'product' %}
+    <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  {% endif %}
+
+  <script>document.documentElement.classList.remove('no-js');</script>
+
+  {{ content_for_header }}
+</head>
+<body class="template-{{ request.page_type | handleize }}{% if settings.enable_animations %} animations-enabled{% endif %}">
+  <a class="skip-to-content-link visually-hidden" href="#MainContent">
+    {{ 'general.accessibility.skip_to_content' | t }}
+  </a>
+
+  {% section 'announcement-bar' %}
+  {% section 'header' %}
+
+  <main id="MainContent" class="main-content">
+    {{ content_for_layout }}
+  </main>
+
+  {% section 'footer' %}
+
+  {% section 'cart-drawer' %}
+
+  <div id="cart-drawer-notification-region" class="visually-hidden" aria-live="polite" role="status"></div>
+</body>
+</html>

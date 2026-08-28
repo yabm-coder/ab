@@ -1,0 +1,105 @@
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">
+      <a href="{{ routes.root_url }}" class="site-footer__logo">
+        {%- if section.settings.logo != blank -%}
+          <img
+            src="{{ section.settings.logo | image_url: width: 280 }}"
+            alt="{{ shop.name }}"
+            width="140"
+            height="{{ 140 | divided_by: section.settings.logo.aspect_ratio }}"
+            loading="lazy"
+          >
+        {%- else -%}
+          <span class="site-footer__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+      <p class="site-footer__tagline">{{ section.settings.tagline }}</p>
+
+      {%- if settings.social_instagram != blank or settings.social_facebook != blank or settings.social_pinterest != blank or settings.social_tiktok != blank -%}
+        <ul class="site-footer__social" aria-label="Social media">
+          {%- if settings.social_instagram != blank -%}<li><a href="{{ settings.social_instagram }}">Instagram</a></li>{%- endif -%}
+          {%- if settings.social_facebook != blank -%}<li><a href="{{ settings.social_facebook }}">Facebook</a></li>{%- endif -%}
+          {%- if settings.social_pinterest != blank -%}<li><a href="{{ settings.social_pinterest }}">Pinterest</a></li>{%- endif -%}
+          {%- if settings.social_tiktok != blank -%}<li><a href="{{ settings.social_tiktok }}">TikTok</a></li>{%- endif -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div class="site-footer__links">
+      <div class="site-footer__link-group">
+        <h3>Winkel</h3>
+        <ul>
+          <li><a href="{{ section.settings.collection_link }}">Collectie</a></li>
+          <li><a href="{{ section.settings.story_link }}">Ons verhaal</a></li>
+          <li><a href="{{ section.settings.craftsmanship_link }}">Vakmanschap</a></li>
+          <li><a href="{{ section.settings.contact_link }}">Contact</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__link-group">
+        <h3>Service</h3>
+        <ul>
+          {%- if shop.policies.shipping_policy != blank -%}
+            <li><a href="{{ shop.policies.shipping_policy.url }}">Verzending</a></li>
+          {%- endif -%}
+          {%- if shop.policies.refund_policy != blank -%}
+            <li><a href="{{ shop.policies.refund_policy.url }}">Retourneren</a></li>
+          {%- endif -%}
+          {%- if shop.policies.privacy_policy != blank -%}
+            <li><a href="{{ shop.policies.privacy_policy.url }}">Privacybeleid</a></li>
+          {%- endif -%}
+          {%- if shop.policies.terms_of_service != blank -%}
+            <li><a href="{{ shop.policies.terms_of_service.url }}">Algemene voorwaarden</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__newsletter">
+      <h3>{{ 'general.newsletter.heading' | t }}</h3>
+      {% form 'customer', id: 'FooterNewsletterForm', class: 'newsletter-form' %}
+        <input type="hidden" name="contact[tags]" value="newsletter,footer">
+        <div class="newsletter-form__row">
+          <label class="visually-hidden" for="FooterNewsletterEmail">{{ 'general.newsletter.placeholder' | t }}</label>
+          <input
+            type="email"
+            name="contact[email]"
+            id="FooterNewsletterEmail"
+            class="newsletter-form__input"
+            placeholder="{{ 'general.newsletter.placeholder' | t }}"
+            required
+          >
+          <button type="submit" class="newsletter-form__submit">{{ 'general.newsletter.submit' | t }}</button>
+        </div>
+        {%- if form.posted_successfully? -%}
+          <p class="newsletter-form__message" role="status">{{ 'general.newsletter.success' | t }}</p>
+        {%- elsif form.errors -%}
+          <p class="newsletter-form__message newsletter-form__message--error" role="alert">{{ 'general.newsletter.error' | t }}</p>
+        {%- endif -%}
+      {% endform %}
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    {
+      "type": "textarea",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Authentiek. Tijdloos. Uniek. Traditioneel Marokkaans vakmanschap, 100% met de hand gemaakt in Marokko."
+    },
+    { "type": "url", "id": "collection_link", "label": "Link Collectie", "default": "/collections/de-marokkaanse-collectie" },
+    { "type": "url", "id": "story_link", "label": "Link Ons verhaal", "default": "/pages/ons-verhaal" },
+    { "type": "url", "id": "craftsmanship_link", "label": "Link Vakmanschap", "default": "/pages/vakmanschap" },
+    { "type": "url", "id": "contact_link", "label": "Link Contact", "default": "/pages/contact" }
+  ]
+}
+{% endschema %}

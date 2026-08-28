@@ -1,0 +1,24 @@
+{
+  "current": {
+    "color_background": "#F7F1E8",
+    "color_background_alt": "#EFE5D6",
+    "color_text": "#3A2E22",
+    "color_text_muted": "#7A6A57",
+    "color_terracotta": "#B56B44",
+    "color_olive": "#5C5F3D",
+    "color_border": "#DCD0BC",
+    "color_button_background": "#3A2E22",
+    "color_button_text": "#F7F1E8",
+    "font_heading": "cormorant_garamond_n4",
+    "font_body": "jost_n4",
+    "page_width": 1440,
+    "spacing_sections": 96,
+    "enable_animations": true,
+    "cart_type": "drawer",
+    "social_instagram": "",
+    "social_facebook": "",
+    "social_pinterest": "",
+    "social_tiktok": ""
+  },
+  "presets": {}
+}

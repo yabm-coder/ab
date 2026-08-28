@@ -1,0 +1,174 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Atelier Maroc",
+    "theme_version": "1.0.0",
+    "theme_author": "Atelier Maroc",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/manual/online-store/themes"
+  },
+  {
+    "name": "Kleuren",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Basiskleuren"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Achtergrond",
+        "default": "#F7F1E8"
+      },
+      {
+        "type": "color",
+        "id": "color_background_alt",
+        "label": "Achtergrond (alternatief)",
+        "default": "#EFE5D6"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Tekst",
+        "default": "#3A2E22"
+      },
+      {
+        "type": "color",
+        "id": "color_text_muted",
+        "label": "Tekst (gedempt)",
+        "default": "#7A6A57"
+      },
+      {
+        "type": "color",
+        "id": "color_terracotta",
+        "label": "Terracotta (accent)",
+        "default": "#B56B44"
+      },
+      {
+        "type": "color",
+        "id": "color_olive",
+        "label": "Olijfgroen (accent)",
+        "default": "#5C5F3D"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "Lijnen / randen",
+        "default": "#DCD0BC"
+      },
+      {
+        "type": "color",
+        "id": "color_button_background",
+        "label": "Knop achtergrond",
+        "default": "#3A2E22"
+      },
+      {
+        "type": "color",
+        "id": "color_button_text",
+        "label": "Knop tekst",
+        "default": "#F7F1E8"
+      }
+    ]
+  },
+  {
+    "name": "Typografie",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Titels"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Lettertype titels",
+        "default": "cormorant_garamond_n4"
+      },
+      {
+        "type": "header",
+        "content": "Broodtekst"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Lettertype tekst",
+        "default": "jost_n4"
+      }
+    ]
+  },
+  {
+    "name": "Lay-out",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Maximale paginabreedte",
+        "min": 1200,
+        "max": 1920,
+        "step": 20,
+        "unit": "px",
+        "default": 1440
+      },
+      {
+        "type": "range",
+        "id": "spacing_sections",
+        "label": "Ruimte tussen secties",
+        "min": 0,
+        "max": 160,
+        "step": 8,
+        "unit": "px",
+        "default": 96
+      }
+    ]
+  },
+  {
+    "name": "Animaties",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_animations",
+        "label": "Subtiele animaties inschakelen",
+        "default": true,
+        "info": "Zachte fade-in en scroll-animaties door de hele winkel."
+      }
+    ]
+  },
+  {
+    "name": "Winkelwagen",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Winkelwagentype",
+        "options": [
+          { "value": "drawer", "label": "Zijpaneel (drawer)" },
+          { "value": "page", "label": "Winkelwagenpagina" }
+        ],
+        "default": "drawer"
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Social media links"
+      },
+      { "type": "text", "id": "social_instagram", "label": "Instagram URL" },
+      { "type": "text", "id": "social_facebook", "label": "Facebook URL" },
+      { "type": "text", "id": "social_pinterest", "label": "Pinterest URL" },
+      { "type": "text", "id": "social_tiktok", "label": "TikTok URL" }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon afbeelding",
+        "info": "64 x 64px aanbevolen"
+      }
+    ]
+  }
+]

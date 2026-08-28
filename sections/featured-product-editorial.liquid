@@ -1,0 +1,151 @@
+<section class="featured-editorial" id="section-{{ section.id }}">
+  {%- if section.settings.heading != blank -%}
+    <div class="featured-editorial__intro" data-animate>
+      {%- if section.settings.eyebrow != blank -%}<p class="section-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      <h2 class="section-heading">{{ section.settings.heading }}</h2>
+    </div>
+  {%- endif -%}
+
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'product' -%}
+      {%- assign linked_product = block.settings.product -%}
+      {%- case forloop.index -%}
+        {%- when 1 -%}{%- assign default_asset = 'product-aardewerken-pot-1.jpg' -%}
+        {%- when 2 -%}{%- assign default_asset = 'product-handbeschilderde-vaas-1.jpg' -%}
+        {%- else -%}{%- assign default_asset = blank -%}
+      {%- endcase -%}
+      <article class="featured-product" {{ block.shopify_attributes }} data-animate>
+        <div class="featured-product__media">
+          {%- if linked_product != blank and linked_product.featured_image -%}
+            <a href="{{ linked_product.url }}" class="featured-product__image-link" aria-hidden="true" tabindex="-1">
+              <img
+                src="{{ linked_product.featured_image | image_url: width: 1200 }}"
+                srcset="{{ linked_product.featured_image | image_url: width: 600 }} 600w, {{ linked_product.featured_image | image_url: width: 900 }} 900w, {{ linked_product.featured_image | image_url: width: 1200 }} 1200w"
+                sizes="(min-width: 990px) 50vw, 100vw"
+                width="{{ linked_product.featured_image.width }}"
+                height="{{ linked_product.featured_image.height }}"
+                alt="{{ linked_product.featured_image.alt | default: block.settings.title | escape }}"
+                loading="lazy"
+              >
+            </a>
+          {%- elsif block.settings.fallback_image != blank -%}
+            <img
+              src="{{ block.settings.fallback_image | image_url: width: 1200 }}"
+              srcset="{{ block.settings.fallback_image | image_url: width: 600 }} 600w, {{ block.settings.fallback_image | image_url: width: 900 }} 900w, {{ block.settings.fallback_image | image_url: width: 1200 }} 1200w"
+              sizes="(min-width: 990px) 50vw, 100vw"
+              width="{{ block.settings.fallback_image.width }}"
+              height="{{ block.settings.fallback_image.height }}"
+              alt="{{ block.settings.title | escape }}"
+              loading="lazy"
+            >
+          {%- elsif default_asset != blank -%}
+            <img src="{{ default_asset | asset_url }}" alt="{{ block.settings.title | escape }}" width="1122" height="1402" loading="lazy">
+          {%- else -%}
+            <div class="featured-product__image-placeholder" role="img" aria-label="Nog geen afbeelding toegevoegd"></div>
+          {%- endif -%}
+        </div>
+
+        <div class="featured-product__content">
+          {%- if block.settings.show_badge -%}
+            <p class="badge badge--handmade">{{ block.settings.badge_text }}</p>
+          {%- endif -%}
+
+          <h3 class="featured-product__title">
+            {%- if linked_product != blank -%}
+              <a href="{{ linked_product.url }}">{{ linked_product.title | default: block.settings.title }}</a>
+            {%- else -%}
+              {{ block.settings.title }}
+            {%- endif -%}
+          </h3>
+
+          <p class="featured-product__price">
+            {%- if linked_product != blank -%}
+              {{ linked_product.price | money }}
+            {%- else -%}
+              {{ block.settings.price_label }}
+            {%- endif -%}
+          </p>
+
+          <div class="featured-product__description">{{ block.settings.description }}</div>
+
+          {%- if block.settings.features != blank -%}
+            {%- assign feature_lines = block.settings.features | newline_to_br | split: '<br />' -%}
+            <ul class="featured-product__features">
+              {%- for line in feature_lines -%}
+                {%- assign trimmed = line | strip -%}
+                {%- if trimmed != blank -%}<li>{{ trimmed }}</li>{%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          <div class="featured-product__actions">
+            {%- if linked_product != blank -%}
+              <a href="{{ linked_product.url }}" class="button button--primary">{{ block.settings.primary_button_label }}</a>
+              {%- if block.settings.show_quick_add and linked_product.available -%}
+                {%- assign variant = linked_product.selected_or_first_available_variant -%}
+                <product-form-quick data-quick-add-form>
+                  {% form 'product', linked_product, class: 'featured-product__quick-add' %}
+                    <input type="hidden" name="id" value="{{ variant.id }}">
+                    <button type="submit" class="button button--secondary" name="add">
+                      {{ 'products.product.add_to_cart' | t }}
+                    </button>
+                  {% endform %}
+                </product-form-quick>
+              {%- endif -%}
+            {%- else -%}
+              <a href="{{ section.settings.fallback_collection_link }}" class="button button--primary">{{ block.settings.primary_button_label }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      </article>
+    {%- endif -%}
+  {%- endfor -%}
+</section>
+
+{% schema %}
+{
+  "name": "Producten uitgelicht",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Kleine tekst boven titel" },
+    { "type": "text", "id": "heading", "label": "Titel sectie" },
+    { "type": "url", "id": "fallback_collection_link", "label": "Link wanneer geen product gekoppeld is", "default": "/collections/de-marokkaanse-collectie" }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Koppel Shopify-product", "info": "Zodra je hier een product kiest, worden titel, prijs en foto automatisch overgenomen." },
+        { "type": "text", "id": "title", "label": "Titel (indien geen product gekoppeld)", "default": "Productnaam" },
+        { "type": "text", "id": "price_label", "label": "Prijs (indien geen product gekoppeld)", "default": "€0,00" },
+        { "type": "image_picker", "id": "fallback_image", "label": "Afbeelding (indien geen product gekoppeld)" },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Productomschrijving",
+          "default": "<p>Beschrijf hier het product.</p>"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Eigenschappen (één per regel)",
+          "default": "100% handgemaakt in Marokko\nIeder exemplaar is uniek"
+        },
+        { "type": "checkbox", "id": "show_badge", "label": "Badge tonen", "default": true },
+        { "type": "text", "id": "badge_text", "label": "Badge tekst", "default": "100% HANDGEMAAKT IN MAROKKO" },
+        { "type": "text", "id": "primary_button_label", "label": "Tekst knop", "default": "Bekijk product" },
+        { "type": "checkbox", "id": "show_quick_add", "label": "\"Toevoegen aan winkelwagen\"-knop tonen", "default": true }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Producten uitgelicht",
+      "blocks": [
+        { "type": "product" },
+        { "type": "product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

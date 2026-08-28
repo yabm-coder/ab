@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "show_related": true,
+        "related_heading": "Ook interessant voor jou"
+      }
+    }
+  },
+  "order": ["main"]
+}

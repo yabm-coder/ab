@@ -1,0 +1,71 @@
+<aside class="cart-drawer" id="CartDrawer" data-cart-drawer aria-hidden="true">
+  <div class="cart-drawer__backdrop" data-cart-toggle></div>
+  <div class="cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle">
+    <div class="cart-drawer__header">
+      <h2 id="CartDrawerTitle">{{ 'cart.general.title' | t }}{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</h2>
+      <button type="button" class="cart-drawer__close" data-cart-toggle>
+        {% render 'icon-close' %}
+        <span class="visually-hidden">{{ 'cart.general.close' | t }}</span>
+      </button>
+    </div>
+
+    <div class="cart-drawer__body" data-cart-drawer-body>
+      {%- if cart.item_count == 0 -%}
+        <div class="cart-drawer__empty">
+          <p>{{ 'cart.general.empty' | t }}</p>
+          <p class="cart-drawer__empty-note">{{ 'cart.general.empty_note' | t }}</p>
+          <a href="{{ section.settings.empty_cart_link }}" class="button button--primary" data-cart-toggle>{{ 'cart.general.continue_shopping' | t }}</a>
+        </div>
+      {%- else -%}
+        <ul class="cart-drawer__items">
+          {%- for item in cart.items -%}
+            <li class="cart-drawer__item" data-cart-item data-line="{{ forloop.index }}">
+              <a href="{{ item.url }}" class="cart-drawer__item-image">
+                {%- if item.image != blank -%}
+                  <img src="{{ item.image | image_url: width: 200 }}" alt="{{ item.image.alt | default: item.title | escape }}" width="80" height="80" loading="lazy">
+                {%- endif -%}
+              </a>
+              <div class="cart-drawer__item-info">
+                <a href="{{ item.url }}" class="cart-drawer__item-title">{{ item.product.title }}</a>
+                {%- unless item.variant.title == 'Default Title' -%}
+                  <p class="cart-drawer__item-variant">{{ item.variant.title }}</p>
+                {%- endunless -%}
+                <p class="cart-drawer__item-price">{{ item.final_price | money }}</p>
+
+                <div class="cart-drawer__item-controls">
+                  <div class="quantity-selector quantity-selector--small">
+                    <button type="button" class="quantity-selector__button" data-cart-quantity-decrease aria-label="{{ 'products.product.decrease_quantity' | t }}">{% render 'icon-minus' %}</button>
+                    <input type="number" value="{{ item.quantity }}" min="0" inputmode="numeric" data-cart-quantity-input aria-label="{{ 'cart.general.quantity' | t }}">
+                    <button type="button" class="quantity-selector__button" data-cart-quantity-increase aria-label="{{ 'products.product.increase_quantity' | t }}">{% render 'icon-plus' %}</button>
+                  </div>
+                  <button type="button" class="cart-drawer__item-remove" data-cart-remove>{{ 'cart.general.remove' | t }}</button>
+                </div>
+              </div>
+              <p class="cart-drawer__item-linetotal">{{ item.final_line_price | money }}</p>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- if cart.item_count > 0 -%}
+      <div class="cart-drawer__footer">
+        <div class="cart-drawer__subtotal">
+          <span>{{ 'cart.general.subtotal' | t }}</span>
+          <span data-cart-subtotal>{{ cart.total_price | money }}</span>
+        </div>
+        <p class="cart-drawer__shipping-note">{{ 'cart.general.shipping_note' | t }}</p>
+        <a href="{{ routes.cart_url }}" class="button button--primary button--full">{{ 'cart.general.checkout' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Winkelwagen (zijpaneel)",
+  "settings": [
+    { "type": "url", "id": "empty_cart_link", "label": "Link bij lege winkelwagen", "default": "/collections/de-marokkaanse-collectie" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,43 @@
+{
+  "sections": {
+    "intro": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "story": {
+      "type": "our-story",
+      "settings": {
+        "image_position": "left",
+        "eyebrow": "TRADITIE",
+        "heading": "Handgemaakt, van generatie op generatie.",
+        "text": "<p>Onze collectie brengt traditioneel Marokkaans vakmanschap naar moderne interieurs. Iedere pot en vaas wordt 100% met de hand gemaakt in Marokko. Juist de subtiele verschillen in vorm, kleur en structuur maken ieder stuk bijzonder.</p><p>Geen twee exemplaren zijn exact hetzelfde. Dat is geen imperfectie. Dat is het bewijs van het ambacht.</p>",
+        "link_label": "",
+        "link": ""
+      }
+    },
+    "gallery": {
+      "type": "detail-gallery",
+      "blocks": {
+        "g1": { "type": "image", "settings": { "caption": "Aardewerk in natuurlijke aardetinten" } },
+        "g2": { "type": "image", "settings": { "caption": "Traditionele Marokkaanse patronen" } }
+      },
+      "block_order": ["g1", "g2"],
+      "settings": {
+        "eyebrow": "IN DETAIL",
+        "heading": "Ieder stuk, met de hand gemaakt."
+      }
+    },
+    "features": {
+      "type": "handmade-features",
+      "blocks": {
+        "f1": { "type": "feature", "settings": { "icon": "handmade", "title": "100% HANDGEMAAKT", "text": "Volledig met de hand vervaardigd in Marokko." } },
+        "f2": { "type": "feature", "settings": { "icon": "unique", "title": "IEDER STUK IS UNIEK", "text": "Kleine verschillen in vorm en afwerking horen bij het ambacht." } },
+        "f3": { "type": "feature", "settings": { "icon": "heritage", "title": "MAROKKAANS VAKMANSCHAP", "text": "Geïnspireerd door generaties traditioneel aardewerk." } },
+        "f4": { "type": "feature", "settings": { "icon": "authentic", "title": "AUTHENTIEK KARAKTER", "text": "Geen massaproductie, maar een product met een eigen uitstraling." } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": {}
+    }
+  },
+  "order": ["intro", "story", "gallery", "features"]
+}

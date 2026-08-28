@@ -1,0 +1,29 @@
+{%- comment -%}
+  Accepts: product
+{%- endcomment -%}
+<article class="product-card">
+  <a href="{{ product.url }}" class="product-card__media">
+    {%- if product.featured_image != blank -%}
+      <img
+        src="{{ product.featured_image | image_url: width: 800 }}"
+        srcset="{{ product.featured_image | image_url: width: 400 }} 400w, {{ product.featured_image | image_url: width: 600 }} 600w, {{ product.featured_image | image_url: width: 800 }} 800w"
+        sizes="(min-width: 990px) 25vw, 50vw"
+        width="{{ product.featured_image.width }}"
+        height="{{ product.featured_image.height }}"
+        alt="{{ product.featured_image.alt | default: product.title | escape }}"
+        loading="lazy"
+      >
+    {%- else -%}
+      <div class="product-card__placeholder" role="img" aria-label="{{ product.title | escape }}"></div>
+    {%- endif -%}
+    {%- if product.available == false -%}
+      <span class="product-card__sold-out">{{ 'products.product.sold_out' | t }}</span>
+    {%- endif -%}
+  </a>
+  <div class="product-card__info">
+    <p class="badge badge--handmade badge--small">{{ 'products.product.handmade_badge' | t }}</p>
+    <h3 class="product-card__title"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+    <p class="product-card__price">{{ product.price | money }}</p>
+    <a href="{{ product.url }}" class="button button--secondary button--full">{{ 'products.product.view_product' | t }}</a>
+  </div>
+</article>

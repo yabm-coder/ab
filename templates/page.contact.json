@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main": {
+      "type": "contact-form",
+      "settings": {
+        "eyebrow": "CONTACT",
+        "heading": "Neem contact op",
+        "text": "<p>Heb je een vraag over onze collectie of het vakmanschap achter onze producten? We helpen je graag.</p>"
+      }
+    }
+  },
+  "order": ["main"]
+}

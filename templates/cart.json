@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {
+        "empty_cart_link": "/collections/de-marokkaanse-collectie"
+      }
+    }
+  },
+  "order": ["main"]
+}

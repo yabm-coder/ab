@@ -1,0 +1,69 @@
+<section class="our-story{% if section.settings.image_position == 'right' %} our-story--reverse{% endif %}" data-animate>
+  <div class="our-story__media">
+    {%- if section.settings.image != blank -%}
+      <img
+        src="{{ section.settings.image | image_url: width: 1200 }}"
+        srcset="{{ section.settings.image | image_url: width: 600 }} 600w, {{ section.settings.image | image_url: width: 900 }} 900w, {{ section.settings.image | image_url: width: 1200 }} 1200w"
+        sizes="(min-width: 990px) 50vw, 100vw"
+        width="{{ section.settings.image.width }}"
+        height="{{ section.settings.image.height }}"
+        alt="{{ section.settings.image.alt | default: 'Marokkaans vakmanschap' | escape }}"
+        loading="lazy"
+      >
+    {%- elsif section.settings.fallback_photo == 'pot' -%}
+      <img src="{{ 'product-aardewerken-pot-1.jpg' | asset_url }}" alt="Marokkaans vakmanschap" width="1122" height="1402" loading="lazy">
+    {%- else -%}
+      <img src="{{ 'product-handbeschilderde-vaas-1.jpg' | asset_url }}" alt="Marokkaans vakmanschap" width="1122" height="1402" loading="lazy">
+    {%- endif -%}
+  </div>
+  <div class="our-story__content">
+    {%- if section.settings.eyebrow != blank -%}<p class="section-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="section-heading">{{ section.settings.heading }}</h2>
+    <div class="our-story__text">{{ section.settings.text }}</div>
+    {%- if section.settings.link != blank -%}
+      <a href="{{ section.settings.link }}" class="button button--text">{{ section.settings.link_label }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Ons verhaal (uitgelicht)",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Afbeelding" },
+    {
+      "type": "select",
+      "id": "fallback_photo",
+      "label": "Standaardfoto (zolang er geen afbeelding is gekozen)",
+      "options": [
+        { "value": "pot", "label": "Aardewerken pot" },
+        { "value": "vaas", "label": "Handbeschilderde vaas" }
+      ],
+      "default": "vaas"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Positie afbeelding",
+      "options": [
+        { "value": "left", "label": "Links" },
+        { "value": "right", "label": "Rechts" }
+      ],
+      "default": "left"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Kleine tekst boven titel", "default": "ONS VERHAAL" },
+    { "type": "text", "id": "heading", "label": "Titel", "default": "Een stukje Marokko in huis." },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Tekst",
+      "default": "<p>Onze collectie brengt traditioneel Marokkaans vakmanschap naar moderne interieurs. Iedere pot en vaas wordt 100% met de hand gemaakt in Marokko. Juist de subtiele verschillen in vorm, kleur en structuur maken ieder stuk bijzonder.</p><p>Geen twee exemplaren zijn exact hetzelfde. Dat is geen imperfectie. Dat is het bewijs van het ambacht.</p>"
+    },
+    { "type": "text", "id": "link_label", "label": "Tekst link", "default": "Lees ons verhaal" },
+    { "type": "url", "id": "link", "label": "Link", "default": "/pages/ons-verhaal" }
+  ],
+  "presets": [
+    { "name": "Ons verhaal (uitgelicht)" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,66 @@
+<section class="hero" data-animate>
+  <div class="hero__media">
+    {%- if section.settings.image != blank -%}
+      <img
+        class="hero__image"
+        src="{{ section.settings.image | image_url: width: 1600 }}"
+        srcset="{{ section.settings.image | image_url: width: 800 }} 800w, {{ section.settings.image | image_url: width: 1200 }} 1200w, {{ section.settings.image | image_url: width: 1600 }} 1600w, {{ section.settings.image | image_url: width: 2000 }} 2000w"
+        sizes="100vw"
+        width="{{ section.settings.image.width }}"
+        height="{{ section.settings.image.height }}"
+        alt="{{ section.settings.image.alt | default: 'Traditionele Marokkaanse aardewerken pot' | escape }}"
+        loading="eager"
+        fetchpriority="high"
+      >
+    {%- else -%}
+      <img
+        class="hero__image"
+        src="{{ 'product-aardewerken-pot-1.jpg' | asset_url }}"
+        alt="Traditionele Marokkaanse aardewerken pot, 100% handgemaakt"
+        width="1122"
+        height="1402"
+        loading="eager"
+        fetchpriority="high"
+      >
+    {%- endif -%}
+    <div class="hero__scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero__content">
+    <p class="hero__eyebrow">{{ section.settings.eyebrow }}</p>
+    <h1 class="hero__heading">{{ section.settings.heading }}</h1>
+    <p class="hero__subtext">{{ section.settings.subtext }}</p>
+    <div class="hero__actions">
+      {%- if section.settings.primary_link != blank -%}
+        <a href="{{ section.settings.primary_link }}" class="button button--primary button--light">{{ section.settings.primary_label }}</a>
+      {%- endif -%}
+      {%- if section.settings.secondary_link != blank -%}
+        <a href="{{ section.settings.secondary_link }}" class="button button--text button--light">{{ section.settings.secondary_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Achtergrondafbeelding", "info": "Bij voorkeur een grote, sfeervolle productfoto." },
+    { "type": "text", "id": "eyebrow", "label": "Kleine tekst boven titel", "default": "100% HANDGEMAAKT IN MAROKKO" },
+    { "type": "text", "id": "heading", "label": "Titel", "default": "Traditie, met de hand gevormd." },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtekst",
+      "default": "Ontdek authentieke Marokkaanse potten en vazen, met de hand vervaardigd volgens traditioneel vakmanschap. Ieder stuk heeft zijn eigen karakter."
+    },
+    { "type": "text", "id": "primary_label", "label": "Tekst hoofdknop", "default": "Ontdek de collectie" },
+    { "type": "url", "id": "primary_link", "label": "Link hoofdknop", "default": "/collections/de-marokkaanse-collectie" },
+    { "type": "text", "id": "secondary_label", "label": "Tekst tweede knop", "default": "Ons verhaal" },
+    { "type": "url", "id": "secondary_link", "label": "Link tweede knop", "default": "/pages/ons-verhaal" }
+  ],
+  "presets": [
+    { "name": "Hero" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,102 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Direct naar inhoud",
+      "close": "Sluiten",
+      "open_menu": "Menu openen",
+      "close_menu": "Menu sluiten",
+      "open_search": "Zoeken openen",
+      "close_search": "Zoeken sluiten",
+      "open_cart": "Winkelwagen openen"
+    },
+    "search": {
+      "search": "Zoeken",
+      "placeholder": "Zoek naar potten, vazen...",
+      "submit": "Zoeken",
+      "no_results_html": "Geen resultaten gevonden voor \"{{ terms }}\".",
+      "results_for_html": "Resultaten voor \"{{ terms }}\""
+    },
+    "newsletter": {
+      "heading": "Ontdek nieuwe unieke stukken",
+      "placeholder": "Jouw e-mailadres",
+      "submit": "Aanmelden",
+      "success": "Bedankt voor je aanmelding.",
+      "error": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "password_page": {
+      "opening_soon": "Binnenkort geopend"
+    }
+  },
+  "header": {
+    "home": "Home",
+    "collection": "Collectie",
+    "our_story": "Ons verhaal",
+    "craftsmanship": "Vakmanschap",
+    "contact": "Contact",
+    "account": "Account",
+    "login": "Inloggen"
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Toevoegen aan winkelwagen",
+      "buy_now": "Nu kopen",
+      "sold_out": "Uitverkocht",
+      "unavailable": "Niet beschikbaar",
+      "quantity": "Aantal",
+      "view_product": "Bekijk product",
+      "description": "Beschrijving",
+      "craftsmanship": "Vakmanschap",
+      "dimensions": "Afmetingen",
+      "materials": "Materialen",
+      "shipping_returns": "Verzending & retourneren",
+      "handmade_badge": "100% Handgemaakt in Marokko",
+      "handmade_note": "Ieder stuk is met de hand gemaakt. Kleine verschillen in vorm, kleur en structuur horen bij het ambacht en maken elk exemplaar uniek.",
+      "specs_coming_soon": "Exacte specificaties volgen binnenkort.",
+      "shipping_coming_soon": "Verzend- en retourinformatie volgt binnenkort.",
+      "decrease_quantity": "Aantal verlagen",
+      "increase_quantity": "Aantal verhogen",
+      "added_to_cart": "Toegevoegd aan je winkelwagen"
+    }
+  },
+  "collection": {
+    "title": "De Marokkaanse Collectie",
+    "badge": "100% handgemaakt in Marokko",
+    "empty": "Binnenkort verschijnen hier nieuwe stukken.",
+    "items_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} producten"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Winkelwagen",
+      "empty": "Je winkelwagen is leeg.",
+      "empty_note": "Ontdek onze handgemaakte collectie en vind jouw unieke stuk.",
+      "continue_shopping": "Verder winkelen",
+      "subtotal": "Subtotaal",
+      "checkout": "Naar afrekenen",
+      "remove": "Verwijderen",
+      "quantity": "Aantal",
+      "close": "Winkelwagen sluiten",
+      "view_cart": "Bekijk winkelwagen",
+      "shipping_note": "Verzendkosten worden berekend bij het afrekenen.",
+      "updating": "Bijwerken..."
+    }
+  },
+  "404": {
+    "title": "Pagina niet gevonden",
+    "subtext": "De pagina die je zoekt bestaat niet (meer).",
+    "link": "Terug naar home"
+  },
+  "contact": {
+    "form": {
+      "name": "Naam",
+      "email": "E-mailadres",
+      "phone": "Telefoonnummer (optioneel)",
+      "message": "Bericht",
+      "submit": "Versturen",
+      "success": "Bedankt voor je bericht. We nemen zo snel mogelijk contact met je op.",
+      "error": "Er ging iets mis. Controleer je gegevens en probeer het opnieuw."
+    }
+  }
+}
