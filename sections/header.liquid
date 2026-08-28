@@ -5,6 +5,27 @@
       <span class="visually-hidden">{{ 'general.accessibility.open_menu' | t }}</span>
     </button>
 
+    <a href="{{ routes.root_url }}" class="site-header__logo">
+      {%- if section.settings.logo != blank -%}
+        <img
+          src="{{ section.settings.logo | image_url: width: 400 }}"
+          srcset="{{ section.settings.logo | image_url: width: 200 }} 200w, {{ section.settings.logo | image_url: width: 400 }} 400w, {{ section.settings.logo | image_url: width: 600 }} 600w"
+          alt="{{ shop.name }}"
+          width="200"
+          height="{{ 200 | divided_by: section.settings.logo.aspect_ratio }}"
+          loading="eager"
+        >
+      {%- else -%}
+        <img
+          src="{{ 'logo-atelier-maroc.png' | asset_url }}"
+          alt="{{ shop.name }}"
+          width="200"
+          height="68"
+          loading="eager"
+        >
+      {%- endif -%}
+    </a>
+
     <nav class="site-header__nav" aria-label="Hoofdmenu">
       <ul class="site-header__nav-list">
         <li><a href="{{ routes.root_url }}">{{ 'header.home' | t }}</a></li>
@@ -14,14 +35,6 @@
         <li><a href="{{ section.settings.contact_link }}">{{ 'header.contact' | t }}</a></li>
       </ul>
     </nav>
-
-    <a href="{{ routes.root_url }}" class="site-header__logo">
-      {%- if section.settings.logo != blank -%}
-        <img src="{{ section.settings.logo | image_url: width: 320 }}" alt="{{ shop.name }}" width="160" height="{{ 160 | divided_by: section.settings.logo.aspect_ratio }}" loading="eager">
-      {%- else -%}
-        <span class="site-header__logo-text">{{ shop.name }}</span>
-      {%- endif -%}
-    </a>
 
     <div class="site-header__actions">
       <button class="site-header__action" type="button" data-search-toggle aria-expanded="false" aria-controls="HeaderSearch">
