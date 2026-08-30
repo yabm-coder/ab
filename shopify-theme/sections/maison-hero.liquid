@@ -1,0 +1,198 @@
+{{ 'section-maison-hero.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="maison-hero color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width maison-hero__inner">
+    <div class="maison-hero__copy{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="maison-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      <h1 class="maison-hero__title">{{ section.settings.heading }}</h1>
+      {%- if section.settings.subheading != blank -%}
+        <p class="maison-hero__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+      <div class="maison-hero__actions">
+        {%- if section.settings.button_label != blank -%}
+          <a
+            href="{{ section.settings.button_link | default: '#' }}"
+            class="button button--primary"
+          >{{ section.settings.button_label | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.button_label_2 != blank -%}
+          <a
+            href="{{ section.settings.button_link_2 | default: '#' }}"
+            class="button button--secondary"
+          >{{ section.settings.button_label_2 | escape }}</a>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.note != blank -%}
+        <p class="maison-hero__note">{{ section.settings.note | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="maison-hero__visual">
+      <div class="maison-hero__ring" aria-hidden="true"></div>
+      <div class="maison-hero__plate" aria-hidden="true"></div>
+      {%- liquid
+        assign image_1 = section.settings.image_1
+        assign image_2 = section.settings.image_2
+      -%}
+      {%- if image_1 != blank -%}
+        <img
+          class="maison-hero__img maison-hero__img--main"
+          src="{{ image_1 | image_url: width: 700 }}"
+          srcset="{{ image_1 | image_url: width: 400 }} 400w, {{ image_1 | image_url: width: 700 }} 700w"
+          sizes="(min-width: 750px) 320px, 60vw"
+          alt="{{ image_1.alt | default: section.settings.heading | escape }}"
+          width="{{ image_1.width }}"
+          height="{{ image_1.height }}"
+          loading="eager"
+        >
+      {%- else -%}
+        <img
+          class="maison-hero__img maison-hero__img--main"
+          src="{{ 'maison-de-rose-hero-huidolie.png' | asset_url }}"
+          alt="Pure Rozen Huidolie"
+          width="900"
+          height="1350"
+          loading="eager"
+        >
+      {%- endif -%}
+      {%- if image_2 != blank -%}
+        <img
+          class="maison-hero__img maison-hero__img--secondary"
+          src="{{ image_2 | image_url: width: 400 }}"
+          alt="{{ image_2.alt | escape }}"
+          width="{{ image_2.width }}"
+          height="{{ image_2.height }}"
+          loading="eager"
+        >
+      {%- else -%}
+        <img
+          class="maison-hero__img maison-hero__img--secondary"
+          src="{{ 'maison-de-rose-hero-rozenwater.png' | asset_url }}"
+          alt="Pure Rozenwater Spray"
+          width="900"
+          height="1350"
+          loading="eager"
+        >
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Maison hero",
+  "tag": "section",
+  "class": "section maison-hero-section",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Kleurenschema",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Maison de Rose"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Titel",
+      "default": "<p>De kracht van de <em>Marokkaanse roos</em></p>"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subtitel",
+      "default": "<p>Natuurlijke verzorging geïnspireerd door de rozenvallei van Marokko.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Knoptekst (primair)",
+      "default": "Ontdek de collectie"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Knoplink (primair)"
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "Knoptekst (secundair)",
+      "default": "Ons verhaal"
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "Knoplink (secundair)"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Kleine tekstregel onderaan",
+      "default": "100% natuurlijk · Met zorg samengesteld · Geïnspireerd door Marokko"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Hoofdafbeelding (bv. Pure Rozen Huidolie)",
+      "info": "Zonder afbeelding wordt de meegeleverde Maison de Rose-productfoto getoond."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Tweede afbeelding (bv. Pure Rozenwater Spray)",
+      "info": "Zonder afbeelding wordt de meegeleverde Maison de Rose-productfoto getoond."
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 150,
+      "step": 4,
+      "unit": "px",
+      "label": "Ruimte boven",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 150,
+      "step": 4,
+      "unit": "px",
+      "label": "Ruimte onder",
+      "default": 76
+    }
+  ],
+  "presets": [
+    {
+      "name": "Maison hero"
+    }
+  ]
+}
+{% endschema %}

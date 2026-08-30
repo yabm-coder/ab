@@ -1,0 +1,175 @@
+{
+  "sections": {
+    "maison_hero": {
+      "type": "maison-hero",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "eyebrow": "Maison de Rose",
+        "heading": "<p>De kracht van de <em>Marokkaanse roos</em></p>",
+        "subheading": "<p>Natuurlijke verzorging geïnspireerd door de rozenvallei van Marokko.</p>",
+        "button_label": "Ontdek de collectie",
+        "button_link": "#collectie",
+        "button_label_2": "Ons verhaal",
+        "button_link_2": "#verhaal",
+        "note": "100% natuurlijk · Met zorg samengesteld · Geïnspireerd door Marokko",
+        "padding_top": 96,
+        "padding_bottom": 76
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "Onze collectie",
+        "heading_size": "h1",
+        "description": "Twee tijdloze essentials, puur en met zorg samengesteld.",
+        "show_description": true,
+        "description_style": "body",
+        "collection": "all",
+        "products_to_show": 2,
+        "columns_desktop": 2,
+        "color_scheme": "scheme-1",
+        "full_width": false,
+        "show_view_all": false,
+        "view_all_style": "solid",
+        "enable_desktop_slider": false,
+        "swipe_on_mobile": false,
+        "image_ratio": "portrait",
+        "image_shape": "default",
+        "show_secondary_image": false,
+        "show_vendor": false,
+        "show_rating": false,
+        "quick_add": "standard",
+        "columns_mobile": "1",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    },
+    "maison_story": {
+      "type": "image-with-text",
+      "blocks": {
+        "caption": {
+          "type": "caption",
+          "settings": {
+            "caption": "Ons verhaal",
+            "text_style": "caption-with-letter-spacing",
+            "text_size": "medium"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Geboren in de rozenvallei",
+            "heading_size": "h1"
+          }
+        },
+        "text1": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Maison de Rose vindt zijn oorsprong in de rozenvallei van Marokko, waar de Damascener roos al generaties lang met de hand wordt geoogst. Het is die traditie die ten grondslag ligt aan onze verzorgingsrituelen.</p>",
+            "text_style": "body"
+          }
+        },
+        "text2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Wij geloven in eenvoud: pure, natuurlijke ingrediënten, zorgvuldig samengesteld tot verzorging die zich laat voelen als een dagelijks ritueel in plaats van een routine.</p>",
+            "text_style": "body"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "button_label": "Ontdek de rozenolie",
+            "button_link": "shopify://collections/all",
+            "button_style_secondary": true
+          }
+        }
+      },
+      "block_order": ["caption", "heading", "text1", "text2", "button"],
+      "settings": {
+        "image_height": "adapt",
+        "desktop_image_width": "medium",
+        "layout": "text_first",
+        "desktop_content_position": "middle",
+        "desktop_content_alignment": "left",
+        "content_layout": "no-overlap",
+        "color_scheme": "scheme-2",
+        "section_color_scheme": "scheme-2",
+        "image_behavior": "none",
+        "mobile_content_alignment": "left",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    },
+    "maison_values": {
+      "type": "multicolumn",
+      "blocks": {
+        "col1": {
+          "type": "column",
+          "settings": {
+            "title": "Natuurlijke verzorging",
+            "text": "<p>Onze formules zijn samengesteld uit natuurlijke ingrediënten, zonder onnodige toevoegingen.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "col2": {
+          "type": "column",
+          "settings": {
+            "title": "Geïnspireerd door Marokko",
+            "text": "<p>Elk product eert de traditie van de Marokkaanse rozenvallei en haar ambacht.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        },
+        "col3": {
+          "type": "column",
+          "settings": {
+            "title": "Met zorg samengesteld",
+            "text": "<p>Rustig ontwikkeld, met aandacht voor detail — van formule tot flesje.</p>",
+            "link_label": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": ["col1", "col2", "col3"],
+      "settings": {
+        "title": "Met zorg samengesteld",
+        "heading_size": "h1",
+        "image_width": "third",
+        "image_ratio": "square",
+        "column_alignment": "center",
+        "background_style": "none",
+        "button_label": "",
+        "button_link": "",
+        "color_scheme": "scheme-1",
+        "columns_desktop": 3,
+        "columns_mobile": "1",
+        "padding_top": 96,
+        "padding_bottom": 40
+      }
+    },
+    "maison_video": {
+      "type": "video",
+      "settings": {
+        "eyebrow": "Beleef Maison de Rose",
+        "heading": "Ontdek Maison de Rose",
+        "heading_size": "h1",
+        "subheading": "<p>Van de roos tot jouw dagelijkse verzorgingsritueel.</p>",
+        "enable_video_looping": true,
+        "description": "Maison de Rose merkvideo",
+        "full_width": false,
+        "color_scheme": "scheme-3",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    }
+  },
+  "order": [
+    "maison_hero",
+    "featured_collection",
+    "maison_story",
+    "maison_values",
+    "maison_video"
+  ]
+}

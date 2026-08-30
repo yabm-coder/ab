@@ -1,0 +1,188 @@
+/* ===========================================================
+   Maison de Rose — brand layer on top of Dawn (base.css)
+   Loaded after base.css: same-specificity rules here win by
+   source order, so no !important is needed.
+   =========================================================== */
+
+:root {
+  --maison-cream: #f8f1e6;
+  --maison-cream-soft: #f2e8d9;
+  --maison-ink: #241a14;
+  --maison-ink-soft: #4c3c33;
+  --maison-ink-faint: #7a6a5e;
+  --maison-rose-deep: #b97e70;
+  --maison-rose-line: #c48d7f;
+  --maison-gold: #a9812f;
+  --maison-gold-soft: #c9a94f;
+  --maison-gold-line: rgba(169, 129, 47, 0.35);
+  --maison-font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+
+  /* Override Dawn's font-picker output with the Maison de Rose typefaces */
+  --font-heading-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-heading-style: normal;
+  --font-heading-weight: 600;
+  --font-body-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  --font-body-style: normal;
+  --font-body-weight: 400;
+}
+
+body {
+  letter-spacing: 0;
+}
+
+/* ---------- eyebrow / caption utility ---------- */
+.maison-eyebrow,
+.image-with-text__text--caption {
+  display: inline-block;
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 1.2rem !important;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--maison-gold);
+  font-weight: 500;
+  margin-bottom: 0.6rem;
+}
+
+.maison-video__subheading {
+  font-family: var(--maison-font-serif);
+  font-size: 1.9rem;
+  color: rgba(var(--color-foreground), 0.72);
+  margin: 1rem 0 0;
+  max-width: 46ch;
+}
+
+/* ---------- headings get a touch of breathing room ---------- */
+.title,
+.image-with-text__heading,
+.maison-hero__title {
+  text-wrap: balance;
+}
+
+/* ---------- buttons: quiet, uppercase, letter-spaced ---------- */
+.button,
+button.button,
+.shopify-payment-button__button--unbranded {
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+
+/* ---------- header ---------- */
+.header__inline-menu .header__menu-item {
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.header__heading-logo-wrapper {
+  padding: 0;
+}
+
+/* ---------- product cards: dark editorial plate + glow ---------- */
+.card__media {
+  background: radial-gradient(ellipse at 50% 40%, #3a2c22 0%, var(--maison-ink) 68%, #17100c 100%) !important;
+}
+
+.card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(201, 169, 79, 0.28), transparent 62%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.card__media img {
+  mix-blend-mode: normal;
+}
+
+.card__heading {
+  font-family: var(--font-heading-family);
+}
+
+.price {
+  font-family: var(--font-heading-family);
+}
+
+/* ---------- values (multicolumn) section: numbered like an editorial list ---------- */
+.multicolumn-list__item {
+  position: relative;
+}
+
+.multicolumn-list__item .multicolumn-card {
+  text-align: center;
+}
+
+.multicolumn-list__item:nth-child(1)::before,
+.multicolumn-list__item:nth-child(2)::before,
+.multicolumn-list__item:nth-child(3)::before {
+  display: block;
+  font-family: var(--font-heading-family);
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--maison-gold);
+  margin-bottom: 1.2rem;
+}
+
+.multicolumn-list__item:nth-child(1)::before {
+  content: "I.";
+}
+
+.multicolumn-list__item:nth-child(2)::before {
+  content: "II.";
+}
+
+.multicolumn-list__item:nth-child(3)::before {
+  content: "III.";
+}
+
+.multicolumn .title {
+  text-align: center;
+}
+
+/* ---------- story (image-with-text) fallback visual ---------- */
+.maison-image-with-text__fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- video section: rounded, cinematic ---------- */
+.video-section__media,
+.maison-video__bundled {
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.maison-video__bundled {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.maison-video__el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media screen and (max-width: 749px) {
+  .maison-video__bundled {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ---------- footer ---------- */
+.footer {
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+}
+
+.footer-block__heading {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+}

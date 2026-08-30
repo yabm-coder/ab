@@ -1,0 +1,111 @@
+.maison-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 55% at 78% 18%, rgba(217, 173, 162, 0.35), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 8% 90%, rgba(201, 169, 79, 0.14), transparent 60%);
+}
+
+.maison-hero__inner {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 4rem;
+}
+
+.maison-hero__title {
+  font-family: var(--font-heading-family);
+  font-size: clamp(3.6rem, 5.4vw, 6.2rem);
+  line-height: 1.08;
+  margin: 1.4rem 0 2rem;
+  color: rgb(var(--color-foreground));
+}
+
+.maison-hero__title em {
+  font-style: italic;
+  color: var(--maison-rose-deep);
+}
+
+.maison-hero__sub {
+  font-family: var(--maison-font-serif);
+  font-size: 2rem;
+  color: var(--maison-ink-soft);
+  max-width: 44ch;
+  margin: 0 0 3rem;
+}
+
+.maison-hero__actions {
+  display: flex;
+  gap: 1.6rem;
+  flex-wrap: wrap;
+}
+
+.maison-hero__note {
+  margin: 2.6rem 0 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--maison-ink-faint);
+}
+
+.maison-hero__visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42rem;
+}
+
+.maison-hero__ring {
+  position: absolute;
+  width: 42rem;
+  height: 42rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 169, 79, 0.18), transparent 70%);
+}
+
+.maison-hero__plate {
+  position: absolute;
+  width: 36rem;
+  height: 36rem;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--maison-ink) 0%, #362820 100%);
+  box-shadow: 0 4rem 8rem rgba(36, 26, 20, 0.28);
+}
+
+.maison-hero__img {
+  position: relative;
+  width: 58%;
+  max-width: 30rem;
+  filter: drop-shadow(0 3rem 4rem rgba(36, 26, 20, 0.35));
+}
+
+.maison-hero__img--secondary {
+  position: absolute;
+  right: -4%;
+  bottom: -2%;
+  width: 38%;
+  max-width: 19rem;
+}
+
+@media screen and (max-width: 989px) {
+  .maison-hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .maison-hero__visual {
+    min-height: 32rem;
+    order: -1;
+    margin-bottom: 2rem;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .maison-hero__title {
+    font-size: 3.4rem;
+  }
+
+  .maison-hero__sub {
+    font-size: 1.8rem;
+  }
+}
