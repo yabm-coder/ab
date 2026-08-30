@@ -502,7 +502,7 @@ h1, h2, h3, h4 {
   position: relative;
   border-radius: 10px;
   overflow: hidden;
-  aspect-ratio: 16/8.2;
+  aspect-ratio: 16/9;
   background: linear-gradient(140deg, #2f2119, #17110c);
   box-shadow: 0 40px 90px rgba(0,0,0,0.45);
 }
