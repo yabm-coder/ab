@@ -78,6 +78,7 @@
 </header>
 
 <div class="mobile-menu" id="MobileMenu" data-mobile-menu hidden>
+  <div class="mobile-menu__backdrop" data-menu-toggle></div>
   <div class="mobile-menu__panel">
     <button class="mobile-menu__close" type="button" data-menu-toggle>
       {% render 'icon-close' %}
@@ -93,7 +94,6 @@
       </ul>
     </nav>
   </div>
-  <div class="mobile-menu__backdrop" data-menu-toggle></div>
 </div>
 
 {% schema %}
